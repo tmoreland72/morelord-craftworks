@@ -7,7 +7,7 @@ version: 0.5.8
 
 # Morelord Craftworks Documentation
 
-Requires **Morelord Core 0.9.5 or later** for the Morelord Tools scene control, shared material-source cards, action pills, image links, and coin conversion. Update Core before Craftworks. Core 0.9.1 does not include the currency API this version calls.
+Requires **Morelord Core 0.9.5 or later** for the shared Token Controls tools, shared material-source cards, action pills, image links, and coin conversion. Update Core before Craftworks. Core 0.9.1 does not include the currency API this version calls.
 
 ## Overview
 
