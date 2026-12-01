@@ -70,7 +70,7 @@ Premium access is managed by Morelord Core. A content pack may also depend on of
 
 ## Open Craftworks
 
-Open **Morelord Tools** on the left side of a scene and select **Morelord Craftworks**. The dashboard groups its tools into three areas:
+Open **Token Controls** on the left side of a scene and select **Morelord Craftworks**. The dashboard groups its tools into three areas:
 
 | Area | Tools |
 | --- | --- |
