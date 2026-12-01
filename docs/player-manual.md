@@ -36,7 +36,7 @@ Materials are normal dnd5e loot Items. Their Craftworks identity includes inform
 
 ## Open Craftworks
 
-1. Open **Morelord Tools** on the left side of the scene.
+1. Open **Token Controls** on the left side of the scene.
 2. Select **Morelord Craftworks**.
 3. Choose **Materials**, **Recipes**, or **Craft** from the dashboard.
 
