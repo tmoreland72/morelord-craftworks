@@ -4,14 +4,14 @@ description: Plan materials and crafting time, find shortages, and finalize Gath
 slug: morelord-craftworks/craft-plan
 product: morelord-craftworks
 audience: all
-version: 0.5.8
+version: 0.5.9
 foundry: 14
 order: 30
 ---
 
 # Craft Plan and Acquisition
 
-These features are implemented in the development checkout and are not yet included in the published release.
+These features are available in version 0.5.9.
 
 ## Craft Plan
 

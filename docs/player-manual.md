@@ -4,7 +4,7 @@ description: Browse materials and recipes, manage crafting projects, and partici
 slug: morelord-craftworks/player
 product: morelord-craftworks
 audience: player
-version: 0.5.8
+version: 0.5.9
 foundry: 14
 ---
 
@@ -307,6 +307,6 @@ Craftworks uses Core to add awarded items to the selected inventory. Compatible 
 
 Potion, Spell Scroll, and Spellbook quantity controls use Core's numeric buttons. A disabled button explains when its minimum or maximum has been reached; the displayed availability and generator rules determine the applicable limits.
 
-## Upcoming Craft plan and Gathering features
+## Craft plan and Gathering features
 
-The development build adds plan-wide material totals, Marketplace shortage wishes, needed-material reward preferences, and deferred Gathering summaries. See [Craft Plan and Acquisition](https://morelordgaming.com/docs/morelord-craftworks/craft-plan). These features are not yet in the published release.
+Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, needed-material reward preferences, and deferred Gathering summaries. See [Craft Plan and Acquisition](https://morelordgaming.com/docs/morelord-craftworks/craft-plan).
