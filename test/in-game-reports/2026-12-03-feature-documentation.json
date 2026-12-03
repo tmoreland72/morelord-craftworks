@@ -1,0 +1,51 @@
+[
+  {
+    "url": "https://morelordgaming.com/docs/morelord-craftworks/craft-plan",
+    "status": 200,
+    "featurePresent": true,
+    "versionPresent": true,
+    "unreleasedNotice": true
+  },
+  {
+    "url": "https://morelordgaming.com/docs/morelord-craftworks/gm",
+    "status": 200,
+    "featurePresent": true,
+    "versionPresent": true,
+    "unreleasedNotice": true
+  },
+  {
+    "url": "https://morelordgaming.com/docs/morelord-craftworks/player",
+    "status": 200,
+    "featurePresent": true,
+    "versionPresent": true,
+    "unreleasedNotice": true
+  },
+  {
+    "url": "https://morelordgaming.com/docs/morelord-marketplace/gm",
+    "status": 200,
+    "featurePresent": true,
+    "versionPresent": true,
+    "unreleasedNotice": true
+  },
+  {
+    "url": "https://morelordgaming.com/docs/morelord-marketplace/player",
+    "status": 200,
+    "featurePresent": true,
+    "versionPresent": true,
+    "unreleasedNotice": true
+  },
+  {
+    "url": "https://morelordgaming.com/docs/morelord-journeys/gm-manual",
+    "status": 200,
+    "featurePresent": true,
+    "versionPresent": true,
+    "unreleasedNotice": true
+  },
+  {
+    "url": "https://morelordgaming.com/docs/morelord-journeys/player-guide",
+    "status": 200,
+    "featurePresent": true,
+    "versionPresent": true,
+    "unreleasedNotice": true
+  }
+]

@@ -157,7 +157,7 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
     this.recipeMatchesByMaterial = new Map();
     const recipeUsageFor = material => {
       const recipes = markedRecipes
-        .map(recipe => ({ recipe, required: this.#recipeMaterialRequired(recipe, material) }))
+        .map(recipe => ({ recipe, required: this.#recipeMaterialRequired(recipe, material) * (this.craftworks.markedRecipes.quantity?.(actor, recipe.id) ?? 1) }))
         .filter(({ required }) => required > 0)
         .map(({ recipe, required }) => ({
           available: quantities.get(material.materialId) ?? 0,

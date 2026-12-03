@@ -46,12 +46,16 @@ export async function runHarvestQuantityTests({ onRendered = async () => {} } = 
         };
         app = new HarvestPlayerApp(api, session, character.uuid);
         await app.render({ force: true });
-        const tag = () => app.element.querySelector(".ml-craftworks-harvest-recipe-tag");
+        const tag = () => app.element.querySelector('[data-tone="premium"][title*="personal and party"]');
         const expected = amount => `${amount}/${requirement.quantity}`;
         assert(tag()?.textContent.includes(`${recipe.name} ${expected(2)}`), "Harvest must display combined personal + party stock beside the marked recipe.");
         assert(app.element.querySelector('[data-action="claim"]'), "Fixture must display the actual component claim action.");
         assert(getComputedStyle(app.element).getPropertyValue("--ml-space-2").trim(), "Core styles must be loaded.");
         await onRendered(app, "wide");
+        await api.markedRecipes.setQuantity(character, recipe.id, 2);
+        await app.render({ force: true });
+        assert(tag()?.textContent.includes(`2/${Number(requirement.quantity) * 2}`), "Harvest required quantity includes queued recipe batches.");
+        await api.markedRecipes.setQuantity(character, recipe.id, 1);
         await partyItem.update({ "system.quantity": 2 });
         await app.render({ force: true });
         assert(tag()?.textContent.includes(expected(3)), "Rerender must reflect changed party stock without counting unrelated parties.");

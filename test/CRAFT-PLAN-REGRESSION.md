@@ -15,3 +15,7 @@ Offline tests additionally cover active reservations, OR paths, single-plan inve
 Documentation source includes `docs/craft-plan.md` and links from the main, GM, and player guides. Public guide sections identify this as development behavior until a module release is published.
 
 December 3, 2026: six shared-runner checks passed in Dev1 on Foundry 14.371 / D&D5e 6.1.2. Evidence: `in-game-reports/2026-12-03-craft-plan.json` and matching UI captures. Across Craftworks, Marketplace, Journeys, and the affected Downtime consumer, 585 automated tests passed and one existing Craftworks fixture test was skipped. Core design-system checks passed for seven modules. Separate real-player/multi-GM sessions were not exercised.
+
+Harvest follow-up: `runHarvestQuantityTests()` passed five shared-runner checks in Dev1, including doubled required quantities for two queued batches and unchanged personal/party counts. Evidence: `in-game-reports/2026-12-03-harvest-batches.json`. The final Craftworks browser report also records one native Foundry notification lifecycle exception; no feature check failed.
+
+Website deployment run 47050998370 succeeded. All seven relevant public GM/player pages returned HTTP 200 with feature text, current version metadata, and explicit unreleased-feature notices. Evidence: `in-game-reports/2026-12-03-feature-documentation.json`. No module release was published.
