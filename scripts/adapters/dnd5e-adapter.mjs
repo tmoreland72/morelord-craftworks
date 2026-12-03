@@ -135,21 +135,22 @@ export class Dnd5eAdapter extends SystemAdapter {
       );
     }
 
-    const materialId = sourceItem.getFlag?.("morelord-craftworks", "materialId");
-    const existing = actor.items.find(item =>
-      materialId && item.getFlag?.("morelord-craftworks", "materialId") === materialId
-    );
-
-    if (existing) {
-      const current = Number(existing.system?.quantity ?? 1);
-      await existing.update({ "system.quantity": current + quantity });
-      return existing;
-    }
-
+    const inventory = getMorelordCoreService("inventory");
+    if (!inventory?.addItems) throw new Error("Morelord Core inventory services are unavailable.");
     const data = sourceItem.toObject();
     delete data._id;
     foundry.utils.setProperty(data, "system.quantity", quantity);
-    const [created] = await actor.createEmbeddedDocuments("Item", [data]);
-    return created;
+    if (sourceUuid) {
+      foundry.utils.setProperty(data, "_stats.compendiumSource", sourceUuid);
+      foundry.utils.setProperty(data, "flags.core.sourceId", sourceUuid);
+    }
+    const result = await inventory.addItems(actor, [data], {
+      stackIdentity: (item, source) => {
+        const materialId = item.flags?.["morelord-craftworks"]?.materialId;
+        return materialId ? `craftworks-material:${materialId}` : source;
+      }
+    });
+    return result.created[0] ?? actor.items.get(result.updated[0]?.id);
+
   }
 }

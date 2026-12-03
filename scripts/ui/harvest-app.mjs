@@ -391,8 +391,6 @@ export class HarvestPrototypeApp extends ScrollPreservingApplicationMixin(
         const id = button.dataset.creature;
         if (!id) return;
 
-        const scroll = this.element.querySelector(".ml-craftworks-harvest-creatures");
-        const scrollTop = scroll?.scrollTop ?? 0;
 
         if (this.collapsedCreatures.has(id)) {
           this.collapsedCreatures.delete(id);
@@ -402,10 +400,6 @@ export class HarvestPrototypeApp extends ScrollPreservingApplicationMixin(
 
         await this.render();
 
-        requestAnimationFrame(() => {
-          const nextScroll = this.element.querySelector(".ml-craftworks-harvest-creatures");
-          if (nextScroll) nextScroll.scrollTop = scrollTop;
-        });
       }));
   }
 

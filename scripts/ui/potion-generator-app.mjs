@@ -4,7 +4,7 @@ import { RecipePickerApp } from "./recipe-picker-app.mjs";
 import { MODULE_TITLE } from "../constants.mjs";
 import { POTION_CATEGORIES, POTION_RARITIES } from "../potions/potion-generator-service.mjs";
 import { ScrollPreservingApplicationMixin } from "./scroll-preserving-application-mixin.mjs";
-import { bindGeneratorCountControls } from "./generator-count-controls.mjs";
+import { activateNumberControls } from "../../../morelord-core/scripts/ui/number-control.js";
 import { AwardChatCardService } from "../core/award-chat-card-service.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -102,7 +102,7 @@ export class PotionGeneratorApp extends ScrollPreservingApplicationMixin(
         this.render({ force: true });
       })
     );
-    bindGeneratorCountControls(this.element, {
+    activateNumberControls(this.element, {
       inputSelector: "[data-potion-rarity]"
     });
 

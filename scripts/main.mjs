@@ -79,10 +79,8 @@ import {
   isCraftworksPurchasable
 } from "./integrations/marketplace-contract.mjs";
 
-// Register for socketlib.ready as early as possible. Socketlib recommends module
-// registration during that hook on every connected client.
+// Core owns transport startup; Craftworks registers its channel handlers at ready.
 const socket = new SocketService();
-socket.start();
 
 Hooks.once("init", () => {
   registerSettings();

@@ -2,7 +2,7 @@ import { listCharacterActors } from "../../../morelord-core/scripts/ui/actor-par
 import { MODULE_TITLE } from "../constants.mjs";
 
 import { ScrollPreservingApplicationMixin } from "./scroll-preserving-application-mixin.mjs";
-import { bindGeneratorCountControls } from "./generator-count-controls.mjs";
+import { activateNumberControls } from "../../../morelord-core/scripts/ui/number-control.js";
 
 const {
   ApplicationV2,
@@ -171,7 +171,7 @@ export class SpellbookGeneratorApp
         this.render({ force: true });
       })
     );
-    bindGeneratorCountControls(this.element, {
+    activateNumberControls(this.element, {
       inputSelector: "[data-spellbook-level]"
     });
 

@@ -1,3 +1,4 @@
+import { addItems } from "../../morelord-core/scripts/services/inventory-service.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -77,6 +78,7 @@ let member = true;
 globalThis.fromUuid = async uuid => documents.get(uuid) ?? null;
 globalThis.game = { user: darro, users, actors: [party], modules: new Map(), packs: { get: () => null } };
 globalThis.MorelordCore = {
+  inventory: { addItems },
   socket: {
     createChannel() {
       const transport = {

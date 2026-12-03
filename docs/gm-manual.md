@@ -4,7 +4,7 @@ description: Install, configure, and operate Morelord Craftworks acquisition, cr
 slug: morelord-craftworks/gm
 product: morelord-craftworks
 audience: game-master
-version: 0.5.7
+version: 0.5.8
 foundry: 14
 ---
 
@@ -12,7 +12,7 @@ foundry: 14
 
 Morelord Craftworks gives a dnd5e world a connected system for harvesting creatures, gathering by terrain, generating encounter loot and hoards, managing materials and recipes, and running long-term crafting projects.
 
-This manual applies to Morelord Craftworks 0.5.7, Foundry VTT v14, and dnd5e 5.3 or later.
+This manual applies to Morelord Craftworks 0.5.8, Foundry VTT v14, and dnd5e 5.3 or later.
 
 ## Contents
 
@@ -51,9 +51,9 @@ Premium access is managed by Morelord Core. A content pack may also depend on of
 
 - Foundry Virtual Tabletop v14
 - dnd5e 5.3 or later
-- Morelord Core 0.9.4 or later. Update Core first, then refresh every connected GM and player client after updating Craftworks so each client registers the current source-availability socket handler. Coin conversion uses Core's currency API, which Core 0.9.1 does not include.
+- Morelord Core 0.9.7 or later. Update Core first, then refresh every connected GM and player client after updating Craftworks so each client registers the current source-availability socket handler. Coin conversion uses Core's currency API, which Core 0.9.1 does not include.
 - SocketLib 1.1.3 or later
-- Morelord Craftworks 0.5.7 or later
+- Morelord Craftworks 0.5.8 or later
 
 ### Install with the manifest
 
@@ -70,7 +70,7 @@ Premium access is managed by Morelord Core. A content pack may also depend on of
 
 ## Open Craftworks
 
-Open **Morelord Tools** on the left side of a scene and select **Morelord Craftworks**. The dashboard groups its tools into three areas:
+Open **Token Controls** on the left side of a scene and select **Morelord Craftworks**. The dashboard groups its tools into three areas:
 
 | Area | Tools |
 | --- | --- |
@@ -111,7 +111,7 @@ An active pack can contribute materials, recipes, Harvest and Gather profiles, e
 
 Each content pack card shows the pack name, its access badge, availability, a short description, the rules version, and an **Enabled** or **Disabled** control. Cards for packs that depend on installed modules, such as Drakkenheim, also list those modules and each module's availability. The cards do not list material, recipe, harvest, gathering, loot, or encounter counts.
 
-**Available** on Craftworks Standard, SRD 5.2, and SRD 5.1 means the pack does not need another module. It does not mean the pack is turned on. The **Enabled** or **Disabled** checkbox is the saved world setting. Check the box and use **Save Changes** to turn a pack on. The first time a GM loads Craftworks in a world, Craftworks Standard and SRD 5.2 are saved on. That step does not run again, and it does not change SRD 5.1. SRD 5.1 uses its default of enabled until someone saves the Content Packs section.
+**Available** on Craftworks Standard, SRD 5.2, and SRD 5.1 means the pack does not need another module. It does not mean the pack is turned on. The **Enabled** or **Disabled** label updates immediately when you check or uncheck the box and describes your unsaved selection. Use **Save Changes** to apply it to the world. Closing without saving discards the selection. The first time a GM loads Craftworks in a world, Craftworks Standard and SRD 5.2 are saved on. That step does not run again, and it does not change SRD 5.1. SRD 5.1 uses its default of enabled until someone saves the Content Packs section.
 
 When the same recipe is in more than one enabled book, Craftworks loads that recipe once, from the highest-priority source that has its finished item. Setting and third-party packs such as Drakkenheim win, then the Dungeon Master's Guide, then the Player's Handbook, then SRD 5.2, then SRD 5.1. Disabling a pack lets the next enabled source supply the recipe. The dashboard **Recipes** total counts those unique loaded recipes. A custom recipe created in the world is included in that total.
 

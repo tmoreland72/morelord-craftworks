@@ -29,7 +29,7 @@ function setup() {
   const player = { id: "player", name: "Player", isGM: false, active: true };
   const users = [gm, player]; users.get = id => users.find(user => user.id === id);
   const actors = [{ uuid: "Actor.offline", name: "Offline", type: "character", hasPlayerOwner: true }, { uuid: "Actor.online", name: "Online", type: "character", hasPlayerOwner: true }];
-  globalThis.game = { user: gm, users, actors, settings: { set: async () => {} } };
+  globalThis.game = { user: gm, users, actors, modules: new Map(), settings: { set: async () => {} } };
   globalThis.fromUuid = async uuid => actors.find(actor => actor.uuid === uuid);
   globalThis.MorelordCore = { users: { activePlayerForActor: actor => actor.uuid === "Actor.online" ? player : null } };
   return { actors };
@@ -80,12 +80,12 @@ test("session operations target their owning GM instead of another connected GM"
   setup();
   game.users.push({ id: "second-gm", isGM: true, active: true });
   const service = new SocketService();
-  service.ready = true;
   const calls = [];
-  service.socket = { executeAsUser: async (...args) => calls.push(args), executeAsGM: assert.fail };
+  MorelordCore.socket = { createChannel: () => ({ executeAsUser: async (...args) => calls.push(args), executeAsGM: assert.fail }) };
   await service.executeAsGm("gather.attempt", { sessionId: "session" }, { gmUserId: "second-gm" });
-  assert.equal(calls[0][1], "second-gm");
-  assert.equal(calls[0][2].type, "gather.attempt");
+  assert.equal(calls[0][0], "gather.attempt");
+  assert.equal(calls[0][1].sessionId, "session");
+  assert.equal(calls[0][2], "second-gm");
   game.users.get("second-gm").active = false;
   await assert.rejects(service.executeAsGm("gather.attempt", {}, { gmUserId: "second-gm" }), /must be connected/);
 });

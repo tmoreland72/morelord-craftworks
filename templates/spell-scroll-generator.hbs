@@ -26,9 +26,9 @@
           <div class="ml-card ml-stack" data-gap="2">
             <span class="ml-stack" data-gap="1"><strong>{{label}}</strong><small>{{detail}} · {{available}} available</small></span>
             <div class="ml-stepper" data-count-stepper>
-              <button type="button" data-count-adjust="-1" aria-label="Decrease {{label}}"><i class="fa-solid fa-minus"></i></button>
+              <button type="button" data-ml-number-step="-1" aria-label="Decrease {{label}}"><i class="fa-solid fa-minus"></i></button>
               <input type="number" aria-label="{{label}} count" min="0" step="1" value="{{count}}" data-scroll-count="{{key}}" {{#unless ../byRarity}}data-scroll-level="{{level}}"{{/unless}}>
-              <button type="button" data-count-adjust="1" aria-label="Increase {{label}}"><i class="fa-solid fa-plus"></i></button>
+              <button type="button" data-ml-number-step="1" aria-label="Increase {{label}}"><i class="fa-solid fa-plus"></i></button>
             </div>
           </div>
         {{/each}}

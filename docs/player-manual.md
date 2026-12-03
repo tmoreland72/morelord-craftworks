@@ -4,7 +4,7 @@ description: Browse materials and recipes, manage crafting projects, and partici
 slug: morelord-craftworks/player
 product: morelord-craftworks
 audience: player
-version: 0.5.7
+version: 0.5.8
 foundry: 14
 ---
 
@@ -12,7 +12,7 @@ foundry: 14
 
 Morelord Craftworks lets you browse your campaign's materials and recipes, plan crafting projects, work from personal or shared inventories, and take part in Harvest and Gather sessions started by your Game Master.
 
-This manual applies to Morelord Craftworks 0.5.7.
+This manual applies to Morelord Craftworks 0.5.8.
 
 ## Contents
 
@@ -36,7 +36,7 @@ Materials are normal dnd5e loot Items. Their Craftworks identity includes inform
 
 ## Open Craftworks
 
-1. Open **Morelord Tools** on the left side of the scene.
+1. Open **Token Controls** on the left side of the scene.
 2. Select **Morelord Craftworks**.
 3. Choose **Materials**, **Recipes**, or **Craft** from the dashboard.
 
@@ -299,3 +299,10 @@ Drakkenheim creatures require no separate creature check; the single session che
 ### Delerium Search skill choices
 
 Delerium Search opens a character-specific window using the same layout as Gather: character portrait, a Search Check panel with **Arcana**, **Investigation**, and **Survival** skill buttons and signed bonuses, followed by **Decline** and **Close** footer actions. Select a skill to open the native D&D5e roll dialog, where advantage, disadvantage, and roll adjustments are configured. Cancelling leaves the search pending. **Decline** submits no roll. The GM summary offers **Reopen Search / Roll as GM** for pending characters; it reopens the connected player's window or opens it for the GM when that player is offline. The GM can use the same controls for offline characters, including players who disconnect while a request is pending. Each character resolves only once; search results and awards keep their existing visibility.
+
+
+### Awarded item quantities
+
+Craftworks uses Core to add awarded items to the selected inventory. Compatible quantity-bearing items can join an existing stack. Items with different identification, charges, or attunement remain separate, and containers are not merged into loose-item stacks. Craftworks materials retain their material identity when granted again. Recipient selection, source restrictions, and party-inventory permission checks still apply.
+
+Potion, Spell Scroll, and Spellbook quantity controls use Core's numeric buttons. A disabled button explains when its minimum or maximum has been reached; the displayed availability and generator rules determine the applicable limits.

@@ -1,4 +1,4 @@
-import { bindGeneratorCountControls } from "./generator-count-controls.mjs";
+import { activateNumberControls } from "../../../morelord-core/scripts/ui/number-control.js";
 import { listCharacterActors } from "../../../morelord-core/scripts/ui/actor-participation.js";
 import { generatorQuantity } from "../core/generator-quantity.mjs";
 import { RecipePickerApp } from "./recipe-picker-app.mjs";
@@ -82,7 +82,7 @@ export class SpellScrollGeneratorApp extends ScrollPreservingApplicationMixin(
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    bindGeneratorCountControls(this.element, { inputSelector: "[data-scroll-count]" });
+    activateNumberControls(this.element, { inputSelector: "[data-scroll-count]" });
     this.element.querySelectorAll("[data-result-quantity]").forEach(input => input.addEventListener("input", () => {
       this.result[Number(input.dataset.resultQuantity)].quantity = input.value;
     }));

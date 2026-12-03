@@ -61,3 +61,14 @@ test('Craftworks consumes Core theme and typography tokens', () => {
     assert.doesNotMatch(source, /var\(--color-/, `${file}: use Core semantic tokens`);
   }
 });
+
+
+test('generator controls expose the markup required by Core initialization', () => {
+  for (const name of ['potion-generator.hbs', 'spellbook-generator.hbs', 'spell-scroll-generator.hbs']) {
+    const source = readFileSync(new URL(`templates/${name}`, root), 'utf8');
+    assert.match(source, /class="ml-stepper"/);
+    assert.match(source, /data-ml-number-step="-1"/);
+    assert.match(source, /data-ml-number-step="1"/);
+    assert.doesNotMatch(source, /ml-craftworks-generator-stepper|data-count-adjust/);
+  }
+});
