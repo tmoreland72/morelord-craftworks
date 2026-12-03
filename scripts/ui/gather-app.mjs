@@ -121,7 +121,13 @@ export class GatherApp extends ScrollPreservingApplicationMixin(
       ?.addEventListener("click", () => this.#start());
 
     this.element.querySelector("[data-action='finalize']")
-      ?.addEventListener("click", () => this.#finalize());
+      ?.addEventListener("click", async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try { await this.#finalize(); }
+        catch (error) { ui.notifications.error(error.message); }
+        finally { if (button.isConnected) button.disabled = false; }
+      });
 
   }
 
@@ -166,7 +172,7 @@ export class GatherApp extends ScrollPreservingApplicationMixin(
 
   async #finalize() {
     if (!this.session) return;
-    const session = this.craftworks.gather.finalize(this.session.id);
+    const session = await this.craftworks.gather.finalize(this.session.id);
     const players = (globalThis.MorelordCore?.users?.list() ?? game.users).filter(user => user.active);
 
     await Promise.all(players.map(user =>

@@ -88,6 +88,7 @@ export class GatherPlayerApp extends ScrollPreservingApplicationMixin(
       const skillId = button.dataset.skill;
       const roll = await this.craftworks.adapter.rollSkill(actor, skillId, {
         dc: this.session.terrain.dc,
+        create: false,
         flavor: `Gather in ${this.session.terrain.name} — DC ${this.session.terrain.dc}`
       });
 

@@ -7,6 +7,9 @@ function crafter() {
   return {
     uuid: "Actor.crafter",
     flags: {},
+    async update(changes) {
+      for (const [path,value] of Object.entries(changes)) {const [,module,key]=path.split('.');(this.flags[module]??={})[key]=structuredClone(value);}
+    },
     async setFlag(module, key, value) {
       (this.flags[module] ??= {})[key] = structuredClone(value);
     }

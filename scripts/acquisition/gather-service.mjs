@@ -12,6 +12,8 @@ export class GatherService {
     this.materialService = materialService;
     this.sessions = sessions;
     this.contentPacks = contentPacks;
+    this.attempts = new Map();
+    this.finalizations = new Map();
   }
 
   getProfiles() {
@@ -80,6 +82,7 @@ export class GatherService {
 
   decline({ sessionId, userId, actorUuid = null }) {
     const session = this.#requireOpen(sessionId);
+    if (this.attempts.has(`${sessionId}:${actorUuid}`)) throw new Error('This gathering check is still resolving.');
     const permittedActors = session.gatherActorsByUser?.[userId] ?? [];
     if (!(Array.isArray(permittedActors) ? permittedActors : [permittedActors]).includes(actorUuid)) {
       throw new Error("This character is not part of the Gathering session.");
@@ -97,7 +100,15 @@ export class GatherService {
     return state;
   }
 
-  async attempt({ sessionId, userId, actorUuid, skillId, total }) {
+  attempt(data) {
+    const key = `${data.sessionId}:${data.actorUuid}`;
+    if (this.attempts.has(key)) return this.attempts.get(key);
+    const pending = this.#attempt(data).finally(() => this.attempts.delete(key));
+    this.attempts.set(key, pending);
+    return pending;
+  }
+
+  async #attempt({ sessionId, userId, actorUuid, skillId, total }) {
     const session = this.#requireOpen(sessionId);
     const permittedActors = session.gatherActorsByUser?.[userId] ?? [];
     if (!(Array.isArray(permittedActors) ? permittedActors : [permittedActors]).includes(actorUuid)) {
@@ -137,7 +148,9 @@ export class GatherService {
       .filter(result => this.materialRegistry.get(result.materialId));
 
     const rareBias = Number(getSetting(SETTINGS.GATHER_RARE_BIAS) ?? 0);
-    const result = weightedPick(this.#applyRarityBias(candidates, rareBias));
+    const biased = this.#applyRarityBias(candidates, rareBias);
+    const gatherer = await fromUuid(actorUuid);
+    const result = weightedPick(this.materialDemand?.prioritize(biased, gatherer ? [gatherer] : []) ?? biased);
     if (!result) {
       throw new Error("No installed Craftworks materials are available for this terrain.");
     }
@@ -151,12 +164,6 @@ export class GatherService {
     const actor = await fromUuid(actorUuid);
     if (!actor) throw new Error("The gathering character could not be resolved.");
 
-    const { item, recipient } = await this.materialService.award(
-      actor,
-      result.materialId,
-      quantity,
-      { preferPartyRecipient: true }
-    );
     const material = this.materialRegistry.get(result.materialId);
 
     const state = {
@@ -170,9 +177,8 @@ export class GatherService {
         name: material?.name ?? result.materialId,
         img: material?.img ?? "",
         quantity,
-        itemUuid: item.uuid,
-        recipientUuid: recipient.uuid,
-        recipientName: recipient.name
+        actorUuid,
+        sourceItemUuid: material?.uuid ?? null
       }
     };
 
@@ -183,11 +189,52 @@ export class GatherService {
   }
 
   finalize(sessionId) {
+    if (this.finalizations.has(sessionId)) return this.finalizations.get(sessionId);
+    const pending = this.#finalize(sessionId).finally(() => this.finalizations.delete(sessionId));
+    this.finalizations.set(sessionId, pending);
+    return pending;
+  }
+
+  async #finalize(sessionId) {
     const session = this.sessions.get(sessionId);
     if (!session) throw new Error("Gathering session not found.");
-    session.status = "complete";
-    session.completedAt = Date.now();
-    return session;
+    if (session.status === 'complete' && session.summaryPosted) return session;
+    session.status = 'finalizing';
+    try {
+      await Promise.all([...this.attempts].filter(([key]) => key.startsWith(`${sessionId}:`)).map(([, pending]) => pending));
+      for (const result of session.results) {
+        if (result.awarded) continue;
+        const actor = await fromUuid(result.actorUuid);
+        if (!actor) throw new Error('The gathering character could not be resolved.');
+        const {item, recipient} = await this.materialService.award(actor, result.materialId, result.quantity, {postChatCard: false, preferPartyRecipient: true});
+        Object.assign(result, {awarded: true, itemUuid: item.uuid, recipientUuid: recipient.uuid, recipientName: recipient.name});
+      }
+      if (!session.summaryPosted) {
+        const escape = value => foundry.utils.escapeHTML(String(value ?? ''));
+        const items = new Map();
+        for (const result of session.results) {
+          const key = `${result.recipientUuid}:${result.materialId}`;
+          const row = items.get(key) ?? {uuid: result.sourceItemUuid ?? result.itemUuid, name: `${result.name} — ${result.recipientName}`, img: result.img, quantity: 0};
+          row.quantity += result.quantity;
+          items.set(key, row);
+        }
+        const actors = [...new Set(Object.values(session.gatherActorsByUser).flat())];
+        const results = await Promise.all(actors.map(async uuid => {
+          const actor = await fromUuid(uuid), state = session.participants[uuid];
+          const status = state ? `${state.status}${Number.isFinite(state.total) ? ` · ${state.total} vs DC ${session.terrain.dc}` : ''}` : 'Not rolled';
+          return `<div><dt>${escape(actor?.name ?? uuid)}</dt><dd>${escape(status)}</dd></div>`;
+        }));
+        const content = globalThis.MorelordCore.ui.itemCard({title: 'Gathering Results', icon: 'fa-solid fa-seedling', subtitle: session.terrain.name, items: [...items.values()]})
+          + `<section class="ml-chat-card"><dl class="ml-data-list">${results.join('')}</dl></section>`;
+        if (![...(game.messages ?? [])].some(message => message.getFlag?.(MODULE_ID, 'gatherSessionId') === session.id)) {
+          await ChatMessage.create({content, speaker: ChatMessage.getSpeaker(), flags: {[MODULE_ID]: {gatherSessionId: session.id}}});
+        }
+        session.summaryPosted = true;
+      }
+      session.status = 'complete';
+      session.completedAt = Date.now();
+      return session;
+    } catch (error) { session.status = 'open'; throw error; }
   }
 
   async #recordGatherAttempt(session, state) {

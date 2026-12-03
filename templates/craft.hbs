@@ -1,9 +1,29 @@
-<section class="ml-app ml-app-shell ml-craftworks-craft ml-craftworks app-shell ml-craftworks-marketplace-browser ml-craftworks-craft-browser {{#if focusedRecipe}}is-focused-recipe{{/if}}">
+<section data-ml-responsive class="ml-app ml-app-shell ml-craftworks-craft ml-craftworks app-shell ml-craftworks-marketplace-browser ml-craftworks-craft-browser {{#if focusedRecipe}}is-focused-recipe{{/if}}">
   <header class="ml-hero"><i class="fa-solid fa-hammer ml-hero__icon"></i><div class="ml-hero__body"><h1>{{#if focusedRecipe}}Craft Item{{else}}Craft{{/if}}</h1><p>{{#if focusedRecipe}}Review and work on this crafting project.{{else}}Search marked recipes and track crafting in progress.{{/if}}</p></div>
     {{#unless focusedRecipe}}{{#if hasCrafter}}<span class="ml-craftworks-craft-result-count">{{recipeCount}} of {{totalRecipeCount}} recipes</span>{{/if}}{{/unless}}
   <div class="ml-actions"><button type="button" data-action="open-module-documentation"><i class="fa-solid fa-book-open"></i> Documentation</button></div></header>
 
   <div class="ml-craftworks-marketplace-browser-body ml-craftworks-craft-browser-body">
+    {{#if hasCrafter}}
+        {{#unless focusedRecipe}}
+        <details class="ml-surface ml-collapsible-section ml-stack ml-craftworks-craft-plan" data-gap="3" data-ml-section-key="morelord-craftworks.craft-plan" data-ml-section-default="closed">
+          <summary><div class="ml-section-heading"><div><h2>Craft Plan</h2><p>{{craftPlan.recipeCount}} recipes · {{craftPlan.batchCount}} batches · {{craftPlan.hoursRemaining}} hours remaining · {{craftPlan.successesRemaining}} successful checks{{#if craftPlan.unknownTimeCount}} · {{craftPlan.unknownTimeCount}} batches without a time estimate{{/if}}</p></div></div><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></summary>
+          <div class="ml-collapsible-section__body ml-stack" data-gap="3">
+            <p>Character and party inventories · Remaining time assumes successful checks.</p>
+            {{#each craftPlan.materials}}
+            <details class="ml-card ml-collapsible-section" open>
+              <summary><div class="ml-section-heading"><div><h2>{{name}}</h2><p>Required: {{required}} · On hand: {{onHand}} · Set aside: {{reserved}} · Missing: {{missing}}</p></div></div><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></summary>
+              <div class="ml-collapsible-section__body"><dl class="ml-quantity-list">{{#each recipes}}<dt>{{name}}</dt><dd>{{quantity}}</dd>{{/each}}</dl></div>
+            </details>
+            {{else}}<p class="ml-empty-state">No materials required by the current Craft plan.</p>{{/each}}
+            <details class="ml-surface ml-collapsible-section ml-stack" data-gap="3">
+              <summary><div class="ml-section-heading"><div><h2>Ingredient Paths</h2><p>Alternatives assumed for this plan.</p></div></div><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></summary>
+              <div class="ml-collapsible-section__body"><dl class="ml-data-list">{{#each craftPlan.paths}}<div><dt>{{name}}</dt><dd>{{path}}</dd></div>{{/each}}</dl></div>
+            </details>
+          </div>
+        </details>
+        {{/unless}}
+    {{/if}}
     {{#if focusedRecipe}}
     <aside class="ml-surface ml-craftworks-filter-rail ml-craftworks-craft-filter-rail ml-craftworks-focused-craft-context ml-stack" data-gap="3">
       <div class="ml-section-heading"><div><h2>Crafting Context</h2><p>Choose the crafter and inventory for this project.</p></div></div>
@@ -55,6 +75,8 @@
 <div class="ml-surface ml-section ml-empty-state ml-craftworks-panel ml-craftworks-browser-empty-state ml-stack" data-gap="3"><i class="fa-solid fa-user"></i><p>Choose a crafter to view their marked recipes and crafting progress.</p></div>
       {{else}}
 
+
+
         {{#if hasRecipes}}
           <div class="ml-craftworks-craft-card-list ml-craftworks-craft-browser-list">
             {{#each recipes}}
@@ -67,6 +89,11 @@
 <span class="ml-badge ml-craftworks-craft-status-badge is-{{statusKey}}"><i class="fa-solid {{#if isActive}}fa-gears{{else if readiness.ready}}fa-circle-check{{else}}fa-circle-xmark{{/if}}"></i>{{statusLabel}}</span>
                 </header>
 
+                <label class="ml-field-group"><span>Batches to craft</span><span class="ml-stepper" data-layout="stacked">
+                  <input type="number" min="1" max="999" step="1" value="{{queueQuantity}}" data-craft-quantity="{{id}}" aria-label="Batches to craft for {{name}}">
+                  <button type="button" data-step="up" data-ml-number-step="1" aria-label="Add one batch of {{name}}"><i class="fa-solid fa-chevron-up"></i></button>
+                  <button type="button" data-step="down" data-ml-number-step="-1" aria-label="Remove one batch of {{name}}"><i class="fa-solid fa-chevron-down"></i></button>
+                </span></label>
                 <div class="ml-craftworks-craft-card-meta">
                   {{#unless craftMeta.check}}{{#if craftMeta.tool}}<span><i class="fa-solid fa-screwdriver-wrench"></i>{{craftMeta.tool}}</span>{{/if}}{{/unless}}
                   {{#if craftMeta.check}}<span><i class="fa-solid fa-dice-d20"></i>{{craftMeta.check}}{{#if craftMeta.disadvantage}} · Disadvantage{{/if}}{{#if craftMeta.activeDc}} · DC {{craftMeta.activeDc}}{{/if}}</span>{{/if}}

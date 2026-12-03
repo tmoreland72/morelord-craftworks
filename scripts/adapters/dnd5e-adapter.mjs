@@ -94,12 +94,13 @@ export class Dnd5eAdapter extends SystemAdapter {
     {
       dc,
       flavor,
-      configure = true
+      configure = true,
+      create = true
     } = {}
   ) {
     const coreRolls = getMorelordCoreService("rolls");
     if (!coreRolls?.skill) throw new Error("Morelord Core skill-roll services are unavailable.");
-    return coreRolls.skill(actor, skillId, { dc, flavor, configure, create: true });
+    return coreRolls.skill(actor, skillId, { dc, flavor, configure, create });
   }
 
   getCurrencyCopper(actor) {

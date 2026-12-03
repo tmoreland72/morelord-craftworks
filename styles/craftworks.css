@@ -3,3 +3,18 @@
 /* Harvest domain layout: claim ledger beside the current creature. */
 .ml-craftworks-harvest-shell .ml-craftworks-harvest-walkthrough[data-columns="2"] { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
 @container (max-width: 700px) { .ml-craftworks-harvest-shell .ml-craftworks-harvest-walkthrough[data-columns="2"] { grid-template-columns: minmax(0, 1fr); } }
+
+/* Craft plan and filters stack when the actual window is compact. */
+@container (max-width: 760px) {
+  .ml-craftworks-craft .ml-craftworks-craft-browser-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .ml-craftworks-craft .ml-craftworks-craft-filter-rail,
+  .ml-craftworks-craft .ml-craftworks-craft-results { overflow: visible; min-height: auto; }
+}
+
+/* Plan totals precede the recipe/filter columns and remain reachable when expanded. */
+.ml-craftworks-craft-browser-body:has(> .ml-craftworks-craft-plan) { grid-template-rows: auto minmax(0, 1fr); }
+.ml-craftworks-craft-plan { grid-column: 1 / -1; max-height: min(45vh, 360px); overflow-y: auto; }
+@container (max-width: 760px) {
+  .ml-craftworks-craft .ml-craftworks-craft-browser-body:has(> .ml-craftworks-craft-plan) { grid-template-rows: auto auto auto; }
+  .ml-craftworks-craft-plan { max-height: none; overflow: visible; }
+}

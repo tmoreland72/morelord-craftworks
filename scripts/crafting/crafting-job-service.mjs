@@ -1,5 +1,6 @@
 import { MODULE_ID } from "../constants.mjs";
 import { cappedCraftingSuccesses, craftingProgressSummary } from "./crafting-rules.mjs";
+import {completedBatchFlags} from './marked-recipe-service.mjs';
 
 const FLAG_KEY = "craftingJobs";
 
@@ -357,6 +358,8 @@ export class CraftingJobService {
       throw new Error("Crafting job not found.");
     }
 
+    if (existing.outputAwarded) return this.getProgress(recipeId, crafter, inventoryActorUuid);
+
     const now = Date.now();
     const summary = craftingProgressSummary({
       hoursRequired: existing.hoursRequired,
@@ -392,13 +395,9 @@ export class CraftingJobService {
 
     jobs[key] = job;
     this.#removeLegacyKeys(jobs, recipeId);
-    this.#cacheJob(crafter, job);
 
-    await crafter.setFlag(
-      MODULE_ID,
-      FLAG_KEY,
-      jobs
-    );
+    await crafter.update({[`flags.${MODULE_ID}.${FLAG_KEY}`]: jobs, ...completedBatchFlags(crafter, String(recipeId))});
+    this.#cacheJob(crafter, job);
 
     return this.getProgress(
       recipeId,

@@ -53,7 +53,7 @@ export class HoardService {
       const rollCount = randomInt(profile.materialRolls.min, profile.materialRolls.max);
 
       for (let i = 0; i < rollCount; i += 1) {
-        const picked = weightedPick(candidates);
+        const picked = weightedPick(this.materialDemand?.prioritize(candidates) ?? candidates);
         if (!picked) continue;
 
         const material = this.materialRegistry.get(picked.materialId);

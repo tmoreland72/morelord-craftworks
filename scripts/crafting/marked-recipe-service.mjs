@@ -1,8 +1,32 @@
 import { MODULE_ID } from "../constants.mjs";
 
 const FLAG_KEY = "markedRecipes";
+const QUANTITIES_KEY = 'markedRecipeQuantities';
+
+export function completedBatchFlags(crafter, recipeId) {
+  const marked = [...(crafter.flags?.[MODULE_ID]?.[FLAG_KEY] ?? [])];
+  if (!marked.includes(recipeId)) return {};
+  const quantities = {...(crafter.flags?.[MODULE_ID]?.[QUANTITIES_KEY] ?? {})};
+  const remaining = Math.max(1, Math.min(999, Number(quantities[recipeId]) || 1)) - 1;
+  if (remaining) quantities[recipeId] = remaining;
+  else delete quantities[recipeId];
+  return {[`flags.${MODULE_ID}.${FLAG_KEY}`]: remaining ? marked : marked.filter(id => id !== recipeId),
+    [`flags.${MODULE_ID}.${QUANTITIES_KEY}`]: quantities};
+}
 
 export class MarkedRecipeService {
+  quantity(crafter, recipeId) {
+    const count = Number(crafter?.flags?.[MODULE_ID]?.[QUANTITIES_KEY]?.[recipeId]);
+    return Number.isInteger(count) && count >= 1 && count <= 999 ? count : 1;
+  }
+
+  async setQuantity(crafter, recipeId, count) {
+    if (!crafter || !Number.isSafeInteger(count) || count < 1 || count > 999) throw new Error('Choose a whole number of batches from 1 to 999.');
+    const quantities = {...(crafter.flags?.[MODULE_ID]?.[QUANTITIES_KEY] ?? {}), [recipeId]: count};
+    const marked = [...new Set([...this.list(crafter), String(recipeId)])];
+    await crafter.update({[`flags.${MODULE_ID}.${QUANTITIES_KEY}`]: quantities, [`flags.${MODULE_ID}.${FLAG_KEY}`]: marked});
+  }
+
   list(crafter) {
     if (!crafter) return [];
 

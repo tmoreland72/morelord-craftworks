@@ -162,7 +162,7 @@ export class LootService {
       if (materialsEnabled && materialRoll <= materialChance) {
         const candidates = (materialTier?.results ?? [])
           .filter(result => this.materialRegistry.get(result.materialId));
-        const picked = weightedPick(candidates);
+        const picked = weightedPick(this.materialDemand?.prioritize(candidates) ?? candidates);
 
         if (picked) {
           const material = this.materialRegistry.get(picked.materialId);

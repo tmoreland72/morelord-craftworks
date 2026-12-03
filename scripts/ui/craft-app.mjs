@@ -320,6 +320,7 @@ export class CraftApp
               actor.uuid
               === this.inventoryActorUuid
           })),
+        craftPlan: this.craftworks.materialDemand.summary(crafter),
         recipes,
         hasRecipes: recipes.length > 0,
         recipeCount: recipes.length,
@@ -340,6 +341,18 @@ export class CraftApp
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    globalThis.MorelordCore?.ui?.activateCollapsibleSections(this);
+    globalThis.MorelordCore?.ui?.activateNumberControls(this.element, {inputSelector: '[data-craft-quantity]'});
+    for (const input of this.element.querySelectorAll('[data-craft-quantity]')) input.addEventListener('change', async () => {
+      const crafter = await this.#selectedCrafter();
+      try {
+        await this.craftworks.markedRecipes.setQuantity(crafter, input.dataset.craftQuantity, Number(input.value));
+        await this.render({force: true});
+      } catch (error) {
+        input.value = this.craftworks.markedRecipes.quantity(crafter, input.dataset.craftQuantity);
+        ui.notifications.error(error.message);
+      }
+    });
 
     this.element
       .querySelector("[name='crafter-actor']")
@@ -956,6 +969,7 @@ export class CraftApp
 
     return {
       ...recipe,
+      queueQuantity: this.craftworks.markedRecipes.quantity(crafter, recipe.id),
       output,
       outputDocumentUuid,
       isUnknown:

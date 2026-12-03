@@ -306,3 +306,7 @@ Delerium Search opens a character-specific window using the same layout as Gathe
 Craftworks uses Core to add awarded items to the selected inventory. Compatible quantity-bearing items can join an existing stack. Items with different identification, charges, or attunement remain separate, and containers are not merged into loose-item stacks. Craftworks materials retain their material identity when granted again. Recipient selection, source restrictions, and party-inventory permission checks still apply.
 
 Potion, Spell Scroll, and Spellbook quantity controls use Core's numeric buttons. A disabled button explains when its minimum or maximum has been reached; the displayed availability and generator rules determine the applicable limits.
+
+## Upcoming Craft plan and Gathering features
+
+The development build adds plan-wide material totals, Marketplace shortage wishes, needed-material reward preferences, and deferred Gathering summaries. See [Craft Plan and Acquisition](https://morelordgaming.com/docs/morelord-craftworks/craft-plan). These features are not yet in the published release.

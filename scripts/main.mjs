@@ -59,6 +59,7 @@ import { CraftingJobService } from "./crafting/crafting-job-service.mjs";
 import { CraftingMaterialService } from "./crafting/crafting-material-service.mjs";
 import { CrafterContextService } from "./crafting/crafter-context-service.mjs";
 import { MarkedRecipeService } from "./crafting/marked-recipe-service.mjs";
+import { MaterialDemandService } from "./crafting/material-demand-service.mjs";
 import { CraftingRollService } from "./crafting/crafting-roll-service.mjs";
 import { CraftingEnvironmentService } from "./crafting/crafting-environment-service.mjs";
 import { isCharacterMemberOfGroup } from "./crafting/group-membership.mjs";
@@ -986,6 +987,21 @@ Hooks.once("ready", async () => {
 
   const module = game.modules.get(MODULE_ID);
   if (module) module.api = api;
+  api.materialDemand = new MaterialDemandService(api);
+  gather.materialDemand = api.materialDemand;
+  loot.materialDemand = api.materialDemand;
+  hoard.materialDemand = api.materialDemand;
+  const refreshCraftPlan = actor => {
+    for (const app of foundry.applications.instances.values()) {
+      if (!(app instanceof CraftApp) || !app.rendered) continue;
+      const crafter = game.actors.get(app.crafterActorUuid?.split('.').at(-1));
+      if (actor?.type === 'group' || api.materialDemand.usesInventory(crafter, actor)) void getMorelordCoreApi().ui.renderInBackground(app);
+    }
+  };
+  Hooks.on('updateActor', actor => { craftingJobs.cache.clear(); refreshCraftPlan(actor); });
+  for (const event of ['createItem', 'updateItem', 'deleteItem']) Hooks.on(event, item => {
+    if (item.parent?.documentName === 'Actor') refreshCraftPlan(item.parent);
+  });
   api.requestDeleriumSearch = initializeDeleriumChatRequests(api);
   globalThis.MorelordCraftworks = api;
 

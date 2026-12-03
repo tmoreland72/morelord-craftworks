@@ -589,3 +589,7 @@ In the GM Harvest preflight, **Skill Checks** offers two mutually exclusive chec
 - Leave both unchecked to require a separate check for each non-Drakkenheim creature. Selecting either option clears the other.
 
 Drakkenheim creatures require no separate creature check; the single session check covers all creatures when **One Check for All Creatures** is selected. Characters still use Next, Skip Remaining, and Done to navigate and finish; claims are awarded only when the GM selects Finalize Harvest. Offline characters can be handled through Roll as GM. These choices apply to the Harvest being started and do not change an active session.
+
+## Upcoming Craft plan and Gathering features
+
+The development build adds plan-wide material totals, Marketplace shortage wishes, needed-material reward preferences, and deferred Gathering summaries. See [Craft Plan and Acquisition](https://morelordgaming.com/docs/morelord-craftworks/craft-plan). These features are not yet in the published release.
