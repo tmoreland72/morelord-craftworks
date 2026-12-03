@@ -1,4 +1,3 @@
-import { MODULE_ID } from "../constants.mjs";
 import {
   CONTENT_PACK_MANIFESTS,
   sortContentPackManifests
@@ -32,16 +31,6 @@ export function getLootMaterialIds(options = {}) {
   return new Set(getLootTiers(options).flatMap(tier =>
     (tier.results ?? []).filter(result => Number(result.weight ?? 0) > 0).map(result => result.materialId)
   ));
-}
-
-export function getNothingChance(tier) {
-  return Math.max(
-    0,
-    Math.min(
-      100,
-      Number(game.settings.get(MODULE_ID, tier?.setting) ?? 0)
-    )
-  );
 }
 
 export function tierForCR(cr) {

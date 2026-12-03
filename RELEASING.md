@@ -61,3 +61,7 @@ $env:RELEASE_PUBLISH_TOKEN = '<token>'
 $env:FOUNDRY_RELEASE_TOKEN = '<token>'
 ./release.ps1 -Version 0.5.2 -FoundryOnly
 ```
+
+## Package exclusions
+
+`release.config.json` excludes `docs/raw-screenshots` from staged release archives. Keep the source captures in the repository; guide images remain packaged. All releases must use the approved GitHub Actions Release workflow described in the shared development guidelines.

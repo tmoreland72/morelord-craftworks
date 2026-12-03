@@ -278,19 +278,6 @@ export function getRecipeFacilityOverrides() {
   }
 }
 
-export async function setRecipeFacilityOverride(recipeId, facility) {
-  const overrides = getRecipeFacilityOverrides();
-  overrides[String(recipeId)] = facility
-    ? { type: String(facility.type), tier: String(facility.tier) }
-    : null;
-  await game.settings.set(
-    MODULE_ID,
-    SETTINGS.RECIPE_FACILITY_OVERRIDES,
-    JSON.stringify(overrides)
-  );
-  return overrides[String(recipeId)];
-}
-
 export function isRecipeKnownToActor(recipe, actor, toolInspector) {
   if (game.user.isGM || !isRecipeHidden(recipe?.id)) return true;
   if (!actor || !recipe?.craft?.tool || !toolInspector) return false;

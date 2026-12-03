@@ -25,5 +25,8 @@
     "ATTRIBUTION.md",
     "USER-GUIDE.md"
   ],
-  "productDocumentationPath": "docs/README.md"
+  "productDocumentationPath": "docs/README.md",
+  "excludedPaths": [
+    "docs/raw-screenshots"
+  ]
 }
