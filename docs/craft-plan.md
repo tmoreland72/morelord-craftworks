@@ -4,7 +4,7 @@ description: Plan materials and crafting time, find shortages, and finalize Gath
 slug: morelord-craftworks/craft-plan
 product: morelord-craftworks
 audience: all
-version: 0.5.9
+version: 0.6.0
 foundry: 14
 order: 30
 ---

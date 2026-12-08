@@ -2,12 +2,12 @@
 title: Morelord Craftworks Documentation
 slug: morelord-craftworks
 product: morelord-craftworks
-version: 0.5.9
+version: 0.6.0
 ---
 
 # Morelord Craftworks Documentation
 
-Requires **Morelord Core 0.9.7 or later** for the shared Token Controls tools, shared material-source cards, action pills, image links, and coin conversion. Update Core before Craftworks. Core 0.9.1 does not include the currency API this version calls.
+Requires **Morelord Core 0.10.0 or later** for the shared Token Controls tools, shared material-source cards, action pills, image links, and coin conversion. Update Core before Craftworks. Core 0.9.1 does not include the currency API this version calls.
 
 ## Overview
 
@@ -85,7 +85,7 @@ Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, neede
 
 ## Research
 
-Available in the development build; not yet included in a published release. Open **Recipes**, select a crafting character, and click **Research**. The character learns every eligible unknown recipe whose acquired ingredients are present in the required quantities in their personal inventory and the inventories of D&D5e Groups they belong to. Quantities can be split between those inventories. Unrelated Groups and other characters' personal inventories do not count.
+Available in version 0.6.0. Open **Recipes**, select a crafting character, and click **Research**. The character learns every eligible unknown recipe whose acquired ingredients are present in the required quantities in their personal inventory and the inventories of D&D5e Groups they belong to. Quantities can be split between those inventories. Unrelated Groups and other characters' personal inventories do not count.
 
 Research has no roll, time allocation, or material consumption. Alternatives retain their OR/AND logic. The same stack cannot satisfy two requirements within a recipe. Each recipe is checked independently because Research spends nothing. Crafted intermediates are not automatically produced.
 

@@ -4,7 +4,7 @@ description: Browse materials and recipes, manage crafting projects, and partici
 slug: morelord-craftworks/player
 product: morelord-craftworks
 audience: player
-version: 0.5.9
+version: 0.6.0
 foundry: 14
 ---
 
@@ -314,7 +314,7 @@ Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, neede
 
 ## Research
 
-In the development build, **Recipes → Research** discovers recipes from acquired ingredients in the selected character and member Party inventories without consuming them. Purchased supplies such as vials can be missing. The GM setting **Discover Recipes Through Research** is enabled by default. See [Research](https://morelordgaming.com/docs/morelord-craftworks#research) for ingredient classification, quantities, character knowledge, and all controls. Core's [Party Overview](https://morelordgaming.com/docs/morelord-core#party-overview) combines craft shortages and recent discoveries. This feature is not yet included in a published release.
+In version 0.6.0, **Recipes → Research** discovers recipes from acquired ingredients in the selected character and member Party inventories without consuming them. Purchased supplies such as vials can be missing. The GM setting **Discover Recipes Through Research** is enabled by default. See [Research](https://morelordgaming.com/docs/morelord-craftworks#research) for ingredient classification, quantities, character knowledge, and all controls. Core's [Party Overview](https://morelordgaming.com/docs/morelord-core#party-overview) combines craft shortages and recent discoveries. This feature is not yet included in a published release.
 
 
 ### Research chat card

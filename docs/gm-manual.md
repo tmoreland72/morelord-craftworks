@@ -4,7 +4,7 @@ description: Install, configure, and operate Morelord Craftworks acquisition, cr
 slug: morelord-craftworks/gm
 product: morelord-craftworks
 audience: game-master
-version: 0.5.9
+version: 0.6.0
 foundry: 14
 ---
 
@@ -51,7 +51,7 @@ Premium access is managed by Morelord Core. A content pack may also depend on of
 
 - Foundry Virtual Tabletop v14
 - dnd5e 5.3 or later
-- Morelord Core 0.9.7 or later. Update Core first, then refresh every connected GM and player client after updating Craftworks so each client registers the current source-availability socket handler. Coin conversion uses Core's currency API, which Core 0.9.1 does not include.
+- Morelord Core 0.10.0 or later. Update Core first, then refresh every connected GM and player client after updating Craftworks so each client registers the current source-availability socket handler. Coin conversion uses Core's currency API, which Core 0.9.1 does not include.
 - SocketLib 1.1.3 or later
 - Morelord Craftworks 0.5.8 or later
 
@@ -657,7 +657,7 @@ Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, neede
 
 ## Research
 
-In the development build, **Recipes → Research** discovers recipes from acquired ingredients in the selected character and member Party inventories without consuming them. Purchased supplies such as vials can be missing. The GM setting **Discover Recipes Through Research** is enabled by default. See [Research](https://morelordgaming.com/docs/morelord-craftworks#research) for ingredient classification, quantities, character knowledge, and all controls. Core's [Party Overview](https://morelordgaming.com/docs/morelord-core#party-overview) combines craft shortages and recent discoveries. This feature is not yet included in a published release.
+In version 0.6.0, **Recipes → Research** discovers recipes from acquired ingredients in the selected character and member Party inventories without consuming them. Purchased supplies such as vials can be missing. The GM setting **Discover Recipes Through Research** is enabled by default. See [Research](https://morelordgaming.com/docs/morelord-craftworks#research) for ingredient classification, quantities, character knowledge, and all controls. Core's [Party Overview](https://morelordgaming.com/docs/morelord-core#party-overview) combines craft shortages and recent discoveries. This feature is not yet included in a published release.
 
 
 ### Research chat card
