@@ -39,3 +39,13 @@ test('batch counts multiply material and time demand while counting only one act
  assert.equal(p.batchCount,3);assert.equal(p.hoursRemaining,16);assert.equal(p.successesRemaining,8);
  assert.deepEqual([p.materials[0].required,p.materials[0].reserved,p.materials[0].missing],[6,2,3]);
 });
+
+test('party summary preserves two characters planning the same recipe and counts their shared stack once', () => {
+ const first={id:'first',uuid:'Actor.first',type:'character',items:[]}, second={id:'second',uuid:'Actor.second',type:'character',items:[]};
+ const group={type:'group',system:{members:[{actor:{id:first.id}},{actor:{id:second.id}}]},items:[item('ore',3,'Actor.party.Item.ore')]};
+ const source=recipe('same',[choice('ore',2)]);
+ const api={craftingJobs:{list:()=>[]},markedRecipes:{list:()=>['same'],quantity:()=>1},recipes:{get:()=>source},materials:{all:()=>[{...material('ore'),uuid:'Item.ore'}]},craftingMaterials:{recipeUsesItem:(r,i)=>matches(r.requirementGroups[0].requirements[0],i)}};
+ const prior=globalThis.game;globalThis.game={user:{isGM:true},actors:[first,second,group]};
+ try {const result=new MaterialDemandService(api).partySummary([first,second]);assert.equal(result.recipeCount,2);assert.equal(result.materials[0].required,4);assert.equal(result.materials[0].onHand,3);assert.equal(result.materials[0].missing,1);}
+ finally{globalThis.game=prior;}
+});

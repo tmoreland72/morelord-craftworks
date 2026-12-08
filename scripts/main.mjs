@@ -1,3 +1,5 @@
+import {craftworksOverview} from "./core/party-overview.mjs";
+import { researchMaterials } from "./recipes/material-research.mjs";
 import { registerDrakkenheimSourceCacheHooks, clearDrakkenheimSourceCache, getDrakkenheimHarvestableMaterialIds } from "./materials/drakkenheim-source-index.mjs";
 import { CONFIGURE_SOURCES_CHANGED, refreshAfterConfigureSourcesChange } from "./core/configure-sources-refresh.mjs";
 import { getCraftworksDiagnostics } from "./core/diagnostics.mjs";
@@ -382,6 +384,11 @@ Hooks.once("ready", async () => {
           ?? "api"
       }),
     recipeEvaluator,
+    researchMaterials: async actorUuid => {
+      const result = await socket.executeAsGm("recipes.research-materials", {actorUuid});
+      if (!result?.ok) throw Error(result?.error ?? "Research could not be completed. An active GM is required.");
+      return result.recipes;
+    },
     recipePlanner,
     toolInspector,
     craftingJobs,
@@ -639,6 +646,10 @@ Hooks.once("ready", async () => {
   };
 
   CraftworksSettingsApp.craftworks = api;
+  socket.on("recipes.research-materials", async ({actorUuid}, payload) => {
+    try { return {ok: true, recipes: await researchMaterials(api, actorUuid, game.users.get(payload.senderUserId))}; }
+    catch (error) { return {ok: false, error: error.message}; }
+  });
 
   registerDrakkenheimSourceCacheHooks(() => {
     materialBrowserApp?.refreshSourceAvailability();
@@ -988,6 +999,7 @@ Hooks.once("ready", async () => {
   const module = game.modules.get(MODULE_ID);
   if (module) module.api = api;
   api.materialDemand = new MaterialDemandService(api);
+  api.partyOverview = context => craftworksOverview(api, context);
   gather.materialDemand = api.materialDemand;
   loot.materialDemand = api.materialDemand;
   hoard.materialDemand = api.materialDemand;

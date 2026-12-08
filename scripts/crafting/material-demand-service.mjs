@@ -105,6 +105,26 @@ export function buildCraftPlan({recipes, jobs = [], inventory, materials, matche
 export class MaterialDemandService {
   constructor(craftworks) { this.craftworks = craftworks; }
 
+  partySummary(actors) {
+    const api = this.craftworks, recipes = [], jobs = [], inventory = new Map(), batchCounts = {};
+    for (const actor of actors) {
+      for (const item of combinedCraftingInventory(actor).items) inventory.set(item.uuid, item);
+      const active = api.craftingJobs.list(actor, {activeOnly: true});
+      for (const id of new Set([...api.markedRecipes.list(actor), ...active.map(job => job.recipeId)])) {
+        const recipe = api.recipes.get(id);
+        const job = active.find(job => job.recipeId === id);
+        if (!recipe || !job && !isRecipeKnownToActor(recipe, actor, api.toolInspector)) continue;
+        const key = `${actor.uuid}:${id}`;
+        recipes.push({...recipe, id: key});
+        batchCounts[key] = api.markedRecipes.quantity(actor, id);
+        if (job) jobs.push({...job, recipeId: key});
+      }
+    }
+    return buildCraftPlan({recipes, jobs, inventory: [...inventory.values()], batchCounts,
+      materials: api.materials.all().filter(material => isUuidAllowed(material.uuid)),
+      matches: (choice, item) => api.craftingMaterials.recipeUsesItem({requirementGroups: [{requirements: [choice]}]}, item)});
+  }
+
   usesInventory(crafter, actor) {
     return crafter?.id === actor?.id || isCharacterMemberOfGroup(crafter, actor);
   }

@@ -1,3 +1,4 @@
+import {isResearchSupply} from "../data/material-research.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -26,7 +27,7 @@ test("Loot badge eligibility follows resolved active loot tables, not catalog fl
 
 test("Standard catalog acquisition flags agree with implemented rules", async () => {
   const seed = JSON.parse(await readFile(new URL("../data/standard-materials.seed.json", import.meta.url), "utf8"));
-  for (const material of seed) assert.deepEqual(material.acquisition, standardMaterialAcquisition(material.materialId), material.name);
+  for (const material of seed) assert.deepEqual(material.acquisition, {...standardMaterialAcquisition(material.materialId), ...(isResearchSupply(material) ? {researchRequired: false} : {})}, material.name);
   const available = activeMaterialAcquisition(craftworks);
   const boiled = seed.find(material => material.materialId === "boiled-leather");
   assert.equal(materialAcquisition({ ...boiled, acquisition: { harvestable: true } }, available).harvestable, false);

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+globalThis.Hooks = {on: () => 1, off() {}};
 
 class Application { async _onRender() {} async _prepareContext() { return {}; } }
 globalThis.foundry = { applications: { api: { ApplicationV2: Application, HandlebarsApplicationMixin: Base => Base } }, utils: { deepClone: structuredClone, mergeObject: (a, b) => ({ ...a, ...b }) } };

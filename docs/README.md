@@ -79,3 +79,31 @@ Delerium Search opens a character-specific window using the same layout as Gathe
 ## Craft plan and Gathering features
 
 Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, needed-material reward preferences, and deferred Gathering summaries. See [Craft Plan and Acquisition](https://morelordgaming.com/docs/morelord-craftworks/craft-plan).
+
+
+<div id="research"></div>
+
+## Research
+
+Available in the development build; not yet included in a published release. Open **Recipes**, select a crafting character, and click **Research**. The character learns every eligible unknown recipe whose acquired ingredients are present in the required quantities in their personal inventory and the inventories of D&D5e Groups they belong to. Quantities can be split between those inventories. Unrelated Groups and other characters' personal inventories do not count.
+
+Research has no roll, time allocation, or material consumption. Alternatives retain their OR/AND logic. The same stack cannot satisfy two requirements within a recipe. Each recipe is checked independently because Research spends nothing. Crafted intermediates are not automatically produced.
+
+Required ingredients come from enabled loot, gathering, and harvesting content. Purchased-only supplies may be absent. **Glass Vial**, **Glass Flask**, and **Crystal Vial** are explicitly treated as purchased supplies even when incidental loot tables include them. A material with `acquisition.researchRequired: false` and `purchasable: true` is also a purchased supply. Other ingredients that are both purchasable and acquirable remain required. Unclassified ingredients remain required. Recipes containing only purchased supplies do not unlock from an empty inventory.
+
+| Field or action | Values, default, and effect |
+| --- | --- |
+| **Discover Recipes Through Research** | GM-only world checkbox under **Configure Craftworks → Recipes**, checked by default. Enables discovery requests and the **Research** button. Disabling it preserves learned recipes. Included in Core settings export/import. |
+| **Research** | Requires a selected owned character, the enabled setting, and an active GM. Disabled without a character; hidden when the setting is off. Checks accessible recipes independently of the current browser filters. |
+| **Recipes Learned** | Lists new discoveries. Click a recipe name to focus the browser on it. With no discoveries, a notification says **No new recipes discovered from these materials.** |
+
+Knowledge belongs to the selected character, survives reloads, and does not reveal recipes globally. Globally visible recipes and **Reveal Recipes from Preferred Tool Proficiency** retain their existing behavior. Crafting still requires all ingredients, including purchased supplies, and its normal tool, facility, time, and access requirements. Discovery respects Configure Sources and enabled/accessible Content Packs. Unavailable Drakkenheim harvest-source information must be resolved before that research can be verified.
+
+For example, a character with one required reagent and a member Party with the second can discover a recipe requiring two reagents and a glass vial. They still need the vial before crafting.
+
+Core's **Party Overview** shows newly recorded discoveries, ongoing crafts, and combined crafting shortages. `await MorelordCraftworks.researchMaterials(actorUuid)` uses the same GM-authoritative workflow as the button and returns new `{id, name}` discoveries. Clients do not supply recipe IDs as evidence of eligibility. Downtime's **Research Drakkenheim Recipes** remains a separate activity with its existing global discovery behavior.
+
+
+### Research chat card
+
+Each successful **Research** action posts one **Recipes Learned** chat card naming every newly learned recipe. The card is whispered to the character's owners and GMs. Click a recipe name to open it in **Recipes** for that character; normal ownership, Content Pack, and Configure Sources restrictions still apply. The count notification remains. Research with no new discoveries creates no card, and earlier discoveries are not retroactively posted. Cards remain in chat until deleted.

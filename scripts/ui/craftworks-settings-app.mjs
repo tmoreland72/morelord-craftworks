@@ -181,6 +181,7 @@ export class CraftworksSettingsApp extends ScrollPreservingApplicationMixin(
       groups,
 
       materials: {
+        discoverRecipesThroughResearch: game.settings.get("morelord-craftworks", "discoverRecipesThroughResearch"),
         usePartyRecipient: getSetting(SETTINGS.USE_PARTY_RECIPIENT),
         partyActorUuid: getSetting(SETTINGS.PARTY_ACTOR_UUID),
         showRecipesForPreferredToolProficiency: getSetting(
@@ -366,6 +367,7 @@ export class CraftworksSettingsApp extends ScrollPreservingApplicationMixin(
       const string = name => String(data.get(name) ?? "");
 
       const updates = [
+        ["discoverRecipesThroughResearch", bool("discoverRecipesThroughResearch")],
         [SETTINGS.USE_PARTY_RECIPIENT, bool("usePartyRecipient")],
         [SETTINGS.PARTY_ACTOR_UUID, string("partyActorUuid")],
         [

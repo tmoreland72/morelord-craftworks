@@ -6,6 +6,8 @@
 
 /* Craft plan and filters stack when the actual window is compact. */
 @container (max-width: 760px) {
+  .ml-craftworks-marketplace-browser-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .ml-craftworks-marketplace-browser-body > :is(.ml-craftworks-filter-rail, .ml-craftworks-marketplace-results) { overflow: visible; min-height: auto; }
   .ml-craftworks-craft .ml-craftworks-craft-browser-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
   .ml-craftworks-craft .ml-craftworks-craft-filter-rail,
   .ml-craftworks-craft .ml-craftworks-craft-results { overflow: visible; min-height: auto; }

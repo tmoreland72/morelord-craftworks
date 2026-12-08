@@ -310,3 +310,13 @@ Potion, Spell Scroll, and Spellbook quantity controls use Core's numeric buttons
 ## Craft plan and Gathering features
 
 Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, needed-material reward preferences, and deferred Gathering summaries. See [Craft Plan and Acquisition](https://morelordgaming.com/docs/morelord-craftworks/craft-plan).
+
+
+## Research
+
+In the development build, **Recipes → Research** discovers recipes from acquired ingredients in the selected character and member Party inventories without consuming them. Purchased supplies such as vials can be missing. The GM setting **Discover Recipes Through Research** is enabled by default. See [Research](https://morelordgaming.com/docs/morelord-craftworks#research) for ingredient classification, quantities, character knowledge, and all controls. Core's [Party Overview](https://morelordgaming.com/docs/morelord-core#party-overview) combines craft shortages and recent discoveries. This feature is not yet included in a published release.
+
+
+### Research chat card
+
+Each successful **Research** action posts one **Recipes Learned** chat card naming every newly learned recipe. The card is whispered to the character's owners and GMs. Click a recipe name to open it in **Recipes** for that character; normal ownership, Content Pack, and Configure Sources restrictions still apply. The count notification remains. Research with no new discoveries creates no card, and earlier discoveries are not retroactively posted. Cards remain in chat until deleted.

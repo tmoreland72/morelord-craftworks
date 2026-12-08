@@ -41,6 +41,9 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
   constructor(craftworks, options = {}) {
     super(options);
     this.craftworks = craftworks;
+    this.researchSettingHook = Hooks.on('updateSetting', setting => {
+      if (setting.key === 'morelord-craftworks.discoverRecipesThroughResearch' && this.rendered) void MorelordCore.ui.renderInBackground(this);
+    });
     this.search = "";
     this.selectedPackIds = [];
     this.excludedPackIds = [];
@@ -85,6 +88,7 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
   };
 
   async _onClose(options) {
+    Hooks.off('updateSetting', this.researchSettingHook);
     if (this.searchRenderTimer) {
       clearTimeout(this.searchRenderTimer);
       this.searchRenderTimer = null;
@@ -497,6 +501,8 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
       search: this.search,
       crafterName: crafter?.name ?? null,
       canMarkRecipes: Boolean(crafter),
+      researchResults: (this.researchResults ?? []).filter(recipe => this.craftworks.recipes.get(recipe.id)),
+      researchEnabled: game.settings.get("morelord-craftworks", "discoverRecipesThroughResearch"),
       selectedPackIds: this.selectedPackIds,
       selectedCategories: this.selectedCategories,
       selectedRecipeRarities: this.selectedRecipeRarities,
@@ -956,6 +962,32 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
     await super._onRender(context, options);
 
     bindMultiselectBehavior(this);
+    const research = this.element.querySelector('[data-action="research-materials"]');
+    if (research) {
+      MorelordCore.ui.setDisabled(research, this.researchBusy ? 'Research in progress.' : this.crafterUuid ? '' : 'Select a character to research recipes.');
+      research.addEventListener('click', async () => {
+        if (this.researchBusy) return;
+        this.researchBusy = true;
+        MorelordCore.ui.setDisabled(research, 'Research in progress.');
+        const actorUuid = this.crafterUuid;
+        try {
+          const recipes = await this.craftworks.researchMaterials(actorUuid);
+          this.researchResults = this.crafterUuid === actorUuid ? recipes : [];
+          ui.notifications.info(recipes.length ? `Learned ${recipes.length} recipe(s).` : 'No new recipes discovered from these materials.');
+          await this.render({force: true});
+        } catch (error) { ui.notifications.error(error.message); }
+        finally { this.researchBusy = false; MorelordCore.ui.setDisabled(this.element?.querySelector('[data-action="research-materials"]'), this.crafterUuid ? '' : 'Select a character to research recipes.'); }
+      });
+    }
+    this.element.querySelectorAll('[data-researched-recipe]').forEach(button => button.addEventListener('click', () => {
+      this.#clearTriStateFilters();
+      this.recipeIds = new Set([button.dataset.researchedRecipe]);
+      this.knownFilterState = 0; this.unknownFilterState = 0;
+      this.search = button.textContent.trim(); this.searchExecuted = true;
+      this.displayedRecipeIds = [button.dataset.researchedRecipe];
+      void this.render({force: true});
+    }));
+
 
     const searchInput = this.element.querySelector("[name='search']");
 
@@ -994,6 +1026,7 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
     this.element.querySelector("[name='crafter']")
       ?.addEventListener("change", event => {
         this.crafterUuid = event.currentTarget.value || null;
+        this.researchResults = [];
         this.craftworks.crafterContext.select(this.crafterUuid);
         this.openFilterKey = null;
         this.render();

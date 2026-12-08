@@ -42,6 +42,7 @@ const SETTINGS = Object.freeze({
 });
 
 export function registerSettings() {
+  game.settings.register(MODULE_ID, "discoverRecipesThroughResearch", {name: "Discover Recipes Through Research", scope: "world", config: false, restricted: true, type: Boolean, default: true});
   game.settings.registerMenu(MODULE_ID, "configure", {
     name: "Craftworks Settings",
     label: "Configure Craftworks",
@@ -280,6 +281,7 @@ export function getRecipeFacilityOverrides() {
 
 export function isRecipeKnownToActor(recipe, actor, toolInspector) {
   if (game.user.isGM || !isRecipeHidden(recipe?.id)) return true;
+  if (actor?.getFlag(MODULE_ID, "researchedRecipeIds")?.includes(recipe?.id)) return true;
   if (!actor || !recipe?.craft?.tool || !toolInspector) return false;
   if (!getSetting(SETTINGS.SHOW_RECIPES_FOR_PREFERRED_TOOL_PROFICIENCY)) return false;
   return Boolean(toolInspector.inspect(actor, recipe.craft.tool)?.proficient);

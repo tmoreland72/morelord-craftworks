@@ -316,6 +316,7 @@
     "priceGp": 10,
     "purchasable": true,
     "acquisition": {
+      "researchRequired": false,
       "gatherable": false,
       "harvestable": false,
       "lootable": true
@@ -414,6 +415,7 @@
     "priceGp": 1,
     "purchasable": true,
     "acquisition": {
+      "researchRequired": false,
       "gatherable": false,
       "harvestable": false,
       "lootable": true
@@ -438,6 +440,7 @@
     "priceGp": 1,
     "purchasable": true,
     "acquisition": {
+      "researchRequired": false,
       "gatherable": false,
       "harvestable": false,
       "lootable": true

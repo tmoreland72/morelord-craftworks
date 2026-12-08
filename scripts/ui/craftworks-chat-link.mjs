@@ -18,6 +18,20 @@ export async function openCraftworksChatLink(uuid) {
 }
 
 export async function handleCraftworksChatLinkClick(event) {
+  const recipeLink = event.target.closest?.('[data-ml-craftworks-research-recipe]');
+  if (recipeLink) {
+    event.preventDefault(); event.stopPropagation();
+    try {
+      const {isRecipeKnownToActor} = await import('../core/settings.mjs');
+      const api = game.modules.get('morelord-craftworks')?.api;
+      const actor = await fromUuid(recipeLink.dataset.actorUuid);
+      const recipe = api?.recipes.get(recipeLink.dataset.mlCraftworksResearchRecipe);
+      if (!actor || !actor.testUserPermission(game.user, 'OWNER')) throw Error('You do not own this character.');
+      if (!recipe || !isRecipeKnownToActor(recipe, actor, api.toolInspector)) throw Error('This recipe is unavailable or excluded by Configure Sources.');
+      await api.openRecipes({recipeIds: [recipe.id], crafterActorUuid: actor.uuid});
+    } catch (error) { ui.notifications.warn(error.message); }
+    return;
+  }
   const row = event.target.closest?.("[data-ml-craftworks-link-target]");
   if (!row) return;
 
