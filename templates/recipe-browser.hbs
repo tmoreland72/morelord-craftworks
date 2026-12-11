@@ -201,7 +201,7 @@
                                 class="ml-craftworks-recipe-title-button {{#if isUnknown}}ml-craftworks-recipe-hidden{{else}}is-active{{/if}}"
                                 data-action="toggle-recipe-knowledge"
                                 data-recipe-id="{{id}}"
-                                title="{{#if isUnknown}}Ingredients are unknown to players{{else}}Ingredients are known to players{{/if}}">
+                                title="{{knowledgeTooltip}}">
                           {{#if isUnknown}}<i class="fa-regular fa-square"></i> Unknown{{else}}<i class="fa-solid fa-square-check"></i> Known{{/if}}
                         </button>
                       {{/if}}

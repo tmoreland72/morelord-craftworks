@@ -280,7 +280,12 @@ export function getRecipeFacilityOverrides() {
 }
 
 export function isRecipeKnownToActor(recipe, actor, toolInspector) {
-  if (game.user.isGM || !isRecipeHidden(recipe?.id)) return true;
+  return game.user.isGM || isRecipeKnownToCharacter(recipe, actor, toolInspector);
+}
+
+// Character knowledge is independent of the viewing GM's permission to see all recipes.
+export function isRecipeKnownToCharacter(recipe, actor, toolInspector) {
+  if (!isRecipeHidden(recipe?.id)) return true;
   if (actor?.getFlag(MODULE_ID, "researchedRecipeIds")?.includes(recipe?.id)) return true;
   if (!actor || !recipe?.craft?.tool || !toolInspector) return false;
   if (!getSetting(SETTINGS.SHOW_RECIPES_FOR_PREFERRED_TOOL_PROFICIENCY)) return false;

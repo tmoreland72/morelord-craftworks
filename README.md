@@ -593,3 +593,10 @@ Drakkenheim creatures require no separate creature check; the single session che
 ## Craft plan and Gathering features
 
 Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, needed-material reward preferences, and deferred Gathering summaries. See [Craft Plan and Acquisition](https://morelordgaming.com/docs/morelord-craftworks/craft-plan).
+
+
+### Character recipe knowledge and Downtime research
+
+`isRecipeKnownToCharacter(recipe, actor, toolInspector)` reads actual global, private research, and enabled tool-proficiency knowledge independently of the viewing GM. `isRecipeKnownToActor` retains the existing GM inspection bypass. Recipes uses character knowledge for its badge and Known/Unknown filters; its visibility button continues to edit global visibility.
+
+`api.downtimeIntegration.isRecipeResearchAvailable()` checks Discover Recipes Through Research. `getUnknownRecipes(actorUuid)` returns allowed unknown recipe IDs/names for an owned character. GM-only `researchOneRecipe(actorUuid, projectId)` awards one random unknown recipe, stores it in the existing character research flags, and saves an idempotent project receipt. Retrying the same project returns the saved result. It does not reveal the recipe globally or spend materials. Downtime owns the one-hour time charge.

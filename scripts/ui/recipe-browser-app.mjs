@@ -7,6 +7,7 @@ import { materialTagsSatisfy } from "../materials/material-match-utils.mjs";
 import {
   getHiddenRecipeIds,
   isRecipeKnownToActor,
+  isRecipeKnownToCharacter,
   setHiddenRecipeIds
 } from "../core/settings.mjs";
 import { bindMultiselectBehavior } from "./multiselect-behavior.mjs";
@@ -275,6 +276,9 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
         crafter,
         this.craftworks.toolInspector
       );
+      const knownToCharacter = crafter
+        ? isRecipeKnownToCharacter(recipe, crafter, this.craftworks.toolInspector)
+        : !hiddenRecipeIds.has(recipe.id);
 
       const activeDc = craft.dc;
 
@@ -363,7 +367,8 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
             ? "Marked"
             : "Mark for Crafting",
         isUnknown:
-          hiddenRecipeIds.has(recipe.id),
+          !knownToCharacter,
+        knowledgeTooltip: `${crafter ? `Ingredients are ${knownToCharacter ? "known" : "unknown"} to ${crafter.name}. ` : ""}Click to mark ingredients ${hiddenRecipeIds.has(recipe.id) ? "Known" : "Unknown"} for all players. Character research and tool proficiency still apply.`,
         requirementsKnown:
           knownToCrafter,
         knowledgeAction:
@@ -1646,9 +1651,9 @@ export class RecipeBrowserApp extends ScrollPreservingApplicationMixin(
     const unknown =
       getHiddenRecipeIds();
 
-    const isEffectivelyKnown = recipe => game.user.isGM
+    const isEffectivelyKnown = recipe => !actor
       ? !unknown.has(recipe.id)
-      : isRecipeKnownToActor(
+      : isRecipeKnownToCharacter(
           recipe,
           actor,
           this.craftworks.toolInspector

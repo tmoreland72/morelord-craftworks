@@ -1,5 +1,6 @@
 import {craftworksOverview} from "./core/party-overview.mjs";
 import { researchMaterials } from "./recipes/material-research.mjs";
+import { unknownResearchRecipes, researchOneRecipe } from "./recipes/downtime-research.mjs";
 import { registerDrakkenheimSourceCacheHooks, clearDrakkenheimSourceCache, getDrakkenheimHarvestableMaterialIds } from "./materials/drakkenheim-source-index.mjs";
 import { CONFIGURE_SOURCES_CHANGED, refreshAfterConfigureSourcesChange } from "./core/configure-sources-refresh.mjs";
 import { getCraftworksDiagnostics } from "./core/diagnostics.mjs";
@@ -404,6 +405,13 @@ Hooks.once("ready", async () => {
       getMaterialId: getCraftworksMaterialId
     },
     downtimeIntegration: Object.freeze({
+      isRecipeResearchAvailable: () => game.settings.get(MODULE_ID, 'discoverRecipesThroughResearch') === true,
+      getUnknownRecipes: async actorUuid => {
+        const actor = await fromUuid(actorUuid);
+        if (actor?.type !== 'character' || !actor.testUserPermission(game.user, 'OWNER')) throw Error('Choose a character you control.');
+        return unknownResearchRecipes(api, actor).map(recipe => ({ id: recipe.id, name: recipe.name }));
+      },
+      researchOneRecipe: (actorUuid, projectId) => researchOneRecipe(api, actorUuid, projectId),
       isResearchAvailable: () => contentPacks.isEnabled("monsters-of-drakkenheim"),
       learnResearchRecipes: async recipeIds => {
         if (!game.user.isGM) throw new Error("Only a GM can reveal researched recipes.");
