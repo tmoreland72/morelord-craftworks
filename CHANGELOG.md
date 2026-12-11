@@ -2,7 +2,7 @@
 
 ## 0.6.1
 
-### Character recipe knowledge hotfix
+### Fixed
 
 - Show the selected character's actual Known/Unknown recipe status and apply the same knowledge to both filters, including private research and enabled tool-proficiency knowledge.
 - Preserve GM inspection access and existing global visibility controls without erasing character discoveries.
