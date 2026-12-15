@@ -1805,28 +1805,6 @@
 }
 
 
-.ml-craftworks-harvest-modern .ml-craftworks-harvest-player-progress-list {
-  display: grid;
-  gap: 7px;
-  padding: 10px;
-}
-
-.ml-craftworks-harvest-modern .ml-craftworks-harvest-player-progress-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--ml-color-accent) 20%, transparent);
-  border-radius: 7px;
-  text-align: left;
-}
-
-.ml-craftworks-harvest-modern .ml-craftworks-harvest-player-progress-row button {
-  flex: 0 0 auto;
-  width: auto;
-}
-
 .ml-craftworks-harvest-modern .ml-craftworks-harvest-harvesting-completed {
   display: inline-flex;
   align-items: center;

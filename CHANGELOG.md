@@ -1,5 +1,20 @@
 # Morelord Craftworks Changelog
 
+## 0.7.0
+
+### Harvest and Gather
+
+- Harvest and Gather award an additional item when a check beats the DC by 10 or more.
+- Fixed Drakkenheim harvesting awarding materials without meeting the harvest DC.
+- Drakkenheim harvesting allows each character one component choice from one creature per session. **Harvest All Creatures** enables harvesting across creatures.
+- **Harvest Overrides** remembers selections between sessions and prevents conflicting check options.
+- Added **Skip Creature** during harvesting.
+
+### Roll Management
+
+- Gather and Delerium Search provide progress and roll-management controls consistent with Harvest, including reopening player windows, rolling as GM, and cancelling.
+- GMs can take over pending gathering checks when a player disconnects.
+
 ## 0.6.1
 
 ### Fixed
@@ -8,6 +23,8 @@
 - Preserve GM inspection access and existing global visibility controls without erasing character discoveries.
 - Provide the character-specific, Configure Sources-aware one-recipe research integration for Downtime; completion receipts prevent duplicate awards on retries.
 
+### Compatibility
+
 ## 0.6.0
 
 ### Improvements
@@ -15,6 +32,10 @@
 - Add Research in Recipes to discover unknown recipes from acquired ingredients held by the selected character and member Parties, without a roll, time cost, or material consumption.
 - Add the GM-only Discover Recipes Through Research world setting, enabled by default. Purchased supplies may be absent during discovery; normal crafting requirements remain unchanged.
 - Post new discoveries in an owner-and-GM Recipes Learned chat card with recipe links, and contribute crafting activity and shortages to Party Overview.
+
+### Compatibility
+
+- Requires Morelord Core 0.10.0 or later.
 
 ## 0.5.9
 
@@ -46,15 +67,20 @@
 - The GM can reopen pending Delerium Search windows and roll for offline characters, including players who disconnect. Existing summaries, results, and award recovery remain available.
 - Updated the GM and player documentation for Harvest options and Delerium Search.
 
+### Compatibility
+
+- Requires Morelord Core 0.9.4 or later.
+
 ## 0.5.6
 
 ### Improvements
 
 - Normalized the cumulative changelog to LF line endings and pinned that format in Git so Windows checkouts retain the expected format.
-
 - Removed local shared-footer overrides. Harvesting status text now explicitly uses Core's `ml-footer-status`; buttons retain Core's right-aligned, natural-width layout.
 
 - Requires Morelord Core 0.9.4 or later. Update Core first, then refresh connected clients.
+
+### Compatibility
 
 ## 0.5.5
 
@@ -62,6 +88,8 @@
 
 - Fixed Hoard and Loot special treasure reporting no eligible magic items when Foundry rejected overlapping compendium index fields. Magic items now load from visible Item compendiums enabled in D&D5e Configure Sources.
 - The empty-pool warning now identifies the enabled compendium sources it searches.
+
+### Compatibility
 
 ## 0.5.4
 
@@ -177,7 +205,6 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 - Documentation opens the actual GM and player manuals through Core.
 - Added a manifest changelog link and moved release history into `release-notes/`. Local working files belong in ignored `/tmp/`.
-
 - Release staging and generated ZIP files use module-local `/tmp/`; ZIP validation rejects working files and release-note sources.
 
 ## 0.4.16
@@ -196,6 +223,10 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Retried creature-roll delivery reuses the recorded roll rather than rolling again.
 - Concurrent requests cannot reserve the same finite Drakkenheim component or duplicate character completion.
 
+### Compatibility and verification
+
+Requires Morelord Core 0.4.0 or newer. The shared-runner socket regression covers creature navigation, individual rolls, Drakkenheim claims without checks, character-specific ledgers, reopened progress, explicit Done/Skip Remaining completion in the GM window, retained reservations, and normal/narrow layouts. Separate-player disconnect, light-theme, and 200% zoom checks remain outstanding.
+
 ## 0.4.15
 
 ### Added
@@ -211,7 +242,13 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 - Harvesting uses one character roll for the whole session, applying the total to each creature's DC and preserving it across retries and reopened windows. GM fallback and the optional natural-20 bonus remain available.
 
+### Compatibility and verification
+
+Requires Morelord Core 0.3.15.
+
 ## 0.4.14
+
+Grouped Delerium Search, completed outcomes, and Lucky Finds.
 
 ### Improvements
 
@@ -221,7 +258,13 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Organize Craftworks compendiums under Morelord Gaming / Craftworks while preserving pack identities and later manual moves.
 - Clarify content-pack access and availability. Wait for settings synchronization before closing and keep the form open on failure.
 
+### Compatibility and verification
+
+Foundry 14.368 remains the latest stable release and the verified build; supported minimum/maximum bounds are unchanged. Existing Dev1 regression records cover the previously implemented workflows on Foundry 14.368 / D&D5e 6.0.3. No new in-Foundry testing was run for this release at the user’s request.
+
 ## 0.4.13
+
+Updates to shared reporting and craftworks workflows.
 
 ### Improvements
 
@@ -236,7 +279,13 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Added an optional `profileId` argument to `api.openHoard()` so Encounter Stories can open the existing Hoard interface at its intended challenge range. No-argument calls retain Challenge 0–4; no treasure is generated or awarded on opening. Updated API notes in the README and GM manual.
 - Optional message visibility is preserved by Delerium quantity rolls and award chat cards.
 
+### Compatibility and verification
+
+Supported minimum/maximum bounds are unchanged.
+
 ## 0.4.12
+
+Harvesting now reads a creature's own Harvestable Components before checking its official Drakkenheim compendium source.
 
 ### Fixed
 
@@ -250,6 +299,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Updated the setup instructions and GM manual to explain biography-first harvesting and compendium fallback.
 
 ## 0.4.11
+
+Drakkenheim crafting has no time or skill-check requirement. This release also updates Encounter Loot selection and uses Core's shared source filtering.
 
 ### Fixed
 
@@ -267,7 +318,6 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 ### Improvements
 
 - Fixed v6 rarity handling across crafting materials, recipes, potions, treasure, and award summaries while retaining legacy rarity support. Uses the shared reader in Core 0.3.8.
-- Verified Foundry compatibility is explicitly recorded as 14.367; existing Foundry and system support minimums remain unchanged.
 - Release guidelines require checking the latest stable Foundry build and confirming the published Foundry listing.
 
 ## 0.4.9
@@ -275,7 +325,6 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 ### Improvements
 
 - Settings use Core headers, section headings, cards, responsive settings rows, badges, and footers; duplicated local settings styling has been removed.
-
 - Removed unused local settings-footer styling; Craftworks Settings continues to use Core’s shared page footer.
 
 - Character choices for crafting, gathering, harvesting, delerium search, and item delivery use Core’s shared player-owned-or-party eligibility. Existing ownership checks and Group inventory access still apply.
@@ -305,6 +354,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.4.7
 
+Craftworks uses shared Morelord page components and improves crafting, acquisition, recipe browsing, and generators. Requires Morelord Core 0.3.5 or newer.
+
 ### Improved
 
 - Standardized page sections, spacing, outer scrolling, and action footers across the module.
@@ -322,6 +373,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.4.6
 
+GMs can create and manage custom crafting recipes directly from the Craftworks dashboard.
+
 ### Added
 
 - Added a Recipe Manager with world compendium storage, editing, deletion, and JSON import and export.
@@ -331,6 +384,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.4.5
 
+Morelord Craftworks 0.4.5 fixes source filtering for generated spell scrolls and preserves generator choices when rerolling results.
+
 ### Fixed
 
 - Encounter Loot and spell-scroll generation now honor both D&D5e Configure Sources and the corresponding Craftworks SRD 5.1/5.2 Content Pack settings.
@@ -338,6 +393,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Rerolling potion, spell-scroll, or spellbook results now retains the previously selected quantities, potion categories, and schools of magic.
 
 ## 0.4.4
+
+Morelord Craftworks 0.4.4 adds the missing Monsters of Drakkenheim SRD recipes and expands crafting projects with facilities, party inventories, focused workflows, and shared Core services.
 
 ### Added
 
@@ -370,6 +427,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.4.3
 
+Morelord Craftworks 0.4.3 makes the setup requirements for the Monsters of Drakkenheim content pack visible and actionable.
+
 ### Added
 
 - Added an in-app setup notice explaining that the official Monsters of Drakkenheim module and its Actors are required for harvesting support.
@@ -377,6 +436,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Documented the Drakkenheim content-pack setup requirements in the README.
 
 ## 0.4.2
+
+Morelord Craftworks 0.4.2 repairs recipe ingredients, improves complex recipe readability, and makes crafting requirements substantially easier to understand and use.
 
 ### Improvements
 
@@ -397,6 +458,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.4.1
 
+Morelord Craftworks 0.4.1 adopts the shared Morelord product interface and improves consistency across its workflows.
+
 ### Improvements
 
 - Migrated Craftworks applications, settings, dashboards, browsers, generators, chat cards, statuses, and actions to Core-owned components and semantic tokens.
@@ -411,6 +474,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Fixed warning, success, failure, readiness, and crafting-progress states using inconsistent feature colors.
 
 ## 0.4.0
+
+Morelord Craftworks 0.4.0 adds a complete Drakkenheim Delerium Search workflow and expands the acquisition and crafting systems with richer Kibbles harvesting, stronger source-item matching, and improved multiplayer controls.
 
 ### Added
 
@@ -443,6 +508,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.3.9
 
+Morelord Craftworks 0.3.9 corrects multiplayer Kibbles harvesting and keeps Harvest recipe guidance synchronized with the selected crafting character.
+
 ### Improvements
 
 - Standard Kibbles-style harvesting now generates one shared material offering per creature for the session.
@@ -457,6 +524,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Natural 20 second claims and Harvest completion checks now respect the independent standard-material claim model.
 
 ## 0.3.8
+
+Morelord Craftworks 0.3.8 improves recipe discovery, crafting context, and Drakkenheim material handling throughout the crafting workflow.
 
 ### Added
 
@@ -488,6 +557,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.3.7
 
+Morelord Craftworks 0.3.7 gives GMs direct control over generated rewards and improves the reliability of multiplayer Harvesting and Gathering workflows.
+
 ### Added
 
 - Encounter Loot and Treasure Hoard results can now be edited before they are awarded.
@@ -509,7 +580,14 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Prevented player startup from invoking an entitlement refresh that may attempt to update protected world settings.
 - Prevented Harvest players from remaining stuck in an awaiting-claim state after all available components were claimed.
 
+### Notes
+
+- Existing Loot and Hoard reroll behavior is unchanged.
+- Manually added reward Items are included in awards, chat output, and player-facing result summaries.
+
 ## 0.3.6
+
+Morelord Craftworks 0.3.6 adds focused reward-generation controls, restores the full native D&D5e roll workflow for harvesting, and introduces comprehensive GM and player documentation.
 
 ### Added
 
@@ -528,7 +606,14 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Harvesting checks now open D&D5e's native roll-configuration dialog so players can select Normal, Advantage, or Disadvantage and apply situational bonuses.
 - Cancelling a harvesting roll dialog leaves that creature unresolved instead of consuming or failing the attempt.
 
+### Notes
+
+- Spell and potion generators continue to use only compendiums enabled through D&D5e Configure Sources.
+- Potion categorization is name-based because D&D5e potion Items do not expose a standard functional-category field.
+
 ## 0.3.5
+
+Morelord Craftworks 0.3.5 refreshes the crafting workflow, expands generated rewards, and makes source filtering and reward presentation more reliable throughout the module.
 
 ### Added
 
@@ -556,7 +641,14 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Fixed result-summary wrapping and long encounter-creature lists.
 - Removed verbose console messages about included and excluded items and recipes.
 
+### Notes
+
+- Generated rewards only use compendiums currently enabled in the D&D5e system source configuration.
+- Material components remain the most common generated loot; potions are more common than spell scrolls.
+
 ## 0.3.4
+
+Morelord Craftworks 0.3.4 makes Standard materials and supported SRD 5.2 recipes available automatically when a world starts.
 
 ### Fixed
 
@@ -564,20 +656,40 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Worlds affected by earlier access gating automatically restore the Standard and SRD 5.2 content-pack defaults once.
 - Startup synchronization now waits until the D&D5e item resolver and recipe registry are attached, preventing a successful sync from recording zero indexed recipes.
 
+### Notes
+
+- SRD 5.2 recipe availability is limited to recipes whose outputs match items in the installed D&D5e SRD 5.2 Equipment compendium.
+- Premium content packs continue to require their corresponding entitlements.
+
 ## 0.3.3
+
+Morelord Craftworks 0.3.3 makes standard content available in new worlds without requiring a Morelord account connection.
 
 ### Fixed
 
 - Removed account authentication requirements from the non-premium **Craftworks Standard** and **SRD 5.2** content packs.
 - New worlds can now index standard materials and enabled SRD 5.2 recipes immediately after content synchronization.
 
+### Notes
+
+- Authentication and entitlement checks remain required for premium content packs and premium crafting features.
+- Foundry VTT v14 and D&D5e 5.3+ remain required.
+
 ## 0.3.2
+
+Morelord Craftworks 0.3.2 fixes manual content synchronization from the module settings window.
 
 ### Fixed
 
 - Fixed **Sync with Compendiums** failing with `craftworks is not defined`, preventing materials and recipes from being imported or refreshed in a new world.
 
+### Notes
+
+- Foundry VTT v14 and D&D5e 5.3+ remain required.
+
 ## 0.3.1
+
+Morelord Craftworks 0.3.1 improves Harvest candidate control and fixes generated spell scrolls so they contain usable D&D5e spell mechanics.
 
 ### Added
 
@@ -597,7 +709,13 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Generated scrolls now embed a detached copy of compendium spell mechanics so recipients can use them without requiring access to the source compendium.
 - Prevented Harvest sessions from starting when no defeated NPC token is selected.
 
+### Notes
+
+- Foundry VTT v14 and D&D5e 5.3+ remain required.
+
 ## 0.3.0
+
+Morelord Craftworks 0.3.0 substantially improves the Materials and Recipes experience, introduces recipe knowledge states, and adds automatic synchronization with installed compendium content.
 
 ### Added
 
@@ -635,7 +753,16 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Fixed recipe visibility semantics so Unknown recipes remain searchable and can still be marked as crafting goals without exposing their ingredients.
 - Unknown recipes can no longer begin a new player crafting job until their ingredients are Known; existing in-progress jobs are not interrupted by a later knowledge-state change.
 
+### Notes
+
+- Existing world data stored in the previous hidden-recipe setting is retained for compatibility. Those recipe IDs now mean **Unknown ingredients**, not invisible recipes.
+- Recipe/output rarity is treated as public recipe metadata. Ingredient details and ingredient rarity remain concealed for Unknown recipes.
+- Existing `dev.installStandardMaterials()` and `dev.syncContentPackMaterials()` commands remain available as compatibility aliases for the production content-sync API.
+- Foundry VTT v14 and D&D5e 5.3+ remain required.
+
 ## 0.2.2
+
+Morelord Craftworks 0.2.2 focuses on improving Harvest usability during large combats. Players now make one Harvest skill selection and resolve all eligible corpse checks in a single action, while Craftworks preserves each creature's individual DC, result, natural-20 behavior, and component claims.
 
 ### Added
 
@@ -660,7 +787,42 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Fixed Harvest interactions that could repeatedly jump the player's scroll position back to the top of a long corpse list.
 - Preserved the visible Harvest viewport through skill-check results, realtime session synchronization, claims, and manual creature expand/collapse actions.
 
+### Notes
+
+- Batch Harvest rolls intentionally do not open a separate D&D5e roll-configuration dialog for every corpse. The selected skill is rolled automatically against each unresolved creature to keep large Harvest sessions practical.
+- Foundry VTT v14 and D&D5e 5.3+ remain required.
+- Fixed Drakkenheim recipe ingredient images. Recipe and Craft requirement rows now resolve tag-and-rarity requirements back to the active Craftworks Material Registry instead of only looking up requirements with an explicit `materialId`.
+- Specific Drakkenheim requirements use the exact material image and remain clickable. Generic requirements that match several materials show shared category art when available without linking to an arbitrary material.
+- Added application-wide scroll preservation for Craftworks. Every scrollable region in every Craftworks ApplicationV2 window now retains its vertical and horizontal position when an action rerenders the window.
+- Long Materials, Recipes, Craft, Harvest, Gathering, Loot, Hoard, Settings, Spell Scroll Generator, and Spellbook Generator views no longer jump back to the top after actions such as visibility changes, marking recipes, filtering, claiming, expanding/collapsing, or other rerendering controls.
+- Changed recipe visibility semantics from **Visible/Hidden** to **Known/Unknown**. Existing Hidden recipe IDs are retained as the world setting for backward compatibility, but now mean that the recipe is discoverable while its ingredient requirements are unknown.
+- Unknown recipes remain visible and searchable by players by recipe name, category, source, output, and public recipe tags. Their ingredient list is concealed until the GM marks the recipe Known.
+- Ingredient rarity/tag filters and ingredient-text searching no longer reveal information from Unknown recipes.
+- Unknown recipes may still be marked for Crafting as goals, but players cannot begin a new crafting job until the ingredients are Known. Existing in-progress jobs are not interrupted if a GM later changes the recipe to Unknown.
+- GM controls are now labeled **Known**, **Unknown**, **Mark All Known**, and **Mark All Unknown**.
+- Replaced unconditional GM startup material synchronization with a smart content signature. Craftworks now automatically syncs only when the Craftworks version, D&D5e version, enabled Content Packs, available Item compendiums, or relevant active content-module versions change.
+- Added **Sync with Compendiums** to Craftworks Settings → Content Packs. The manual sync refreshes Craftworks material compendiums, rescans D&D5e Item compendiums, and reloads the recipe registry immediately.
+- Added production `MorelordCraftworks.syncContent()` API. Existing `dev.installStandardMaterials()` and `dev.syncContentPackMaterials()` commands remain as compatibility aliases.
+- Added last-successful-sync status and prevents multiple connected GMs from all performing the same automatic world-compendium writes at startup.
+- Standardized the Materials and Recipes long-list interfaces on the Marketplace filter-rail pattern. Filters now live in a persistent left sidebar and cycle through three states: neutral, include, and exclude.
+- Added **Known** and **Unknown** tri-state filters to Recipes.
+- Recipe bulk knowledge actions now apply only to the recipes in the current search/filter context instead of the entire active catalog. The buttons are labeled **Mark Context Known** and **Mark Context Unknown**.
+- Updated Materials and Recipes to the full Marketplace long-list standard. The left rail now mirrors Marketplace's larger search field, Any/Include/Exclude legend, stacked filter sections, compact filter rows with counts, and independently scrolling results pane.
+- Raised the browser display threshold from 50 to **100**. Materials or Recipes are not rendered while more than 100 records match the current filters; the result pane instead tells the user how many records remain and asks them to refine to 100 or fewer.
+- Search and three-state filters now update the browser live. The separate Apply Search action is no longer required.
+- Fixed player Recipe rarity filtering for Unknown recipes. Recipe/output rarity remains public and can be filtered normally, while hidden ingredient rarities remain concealed until the recipe becomes Known.
+- Corrected the Recipes **Rarity** filter to use the recipe/output item's public rarity rather than ingredient rarity. Unknown recipes can now be filtered by rarity exactly like Known recipes without exposing any hidden ingredient information.
+- Restored the Recipes Rarity filter list after the public-rarity refactor. Rarity filter rows are now built explicitly from public recipe/output rarity metadata and include per-rarity recipe counts.
+- Removed nested scrollbars from long-list filter groups. Ingredient Tags and other filter sections now expand naturally within the single left filter-rail scrollbar.
+- Made Recipe Rarity filters deterministic. Standard rarity rows now always appear for both GMs and players instead of depending on runtime rarity counts, and public recipe tags provide a fallback rarity source for content such as Drakkenheim. Known/Unknown ingredient state no longer affects Rarity filter availability.
+- Fixed the missing Recipe Rarity rows for both GMs and players by exposing the public rarity filter rows under both the legacy `ingredientRarities` and current `rarityFilters` template context names. This also protects development installs from mixed cached-JavaScript/new-template states.
+- Development build version advanced to `0.2.3-dev.1` so Foundry/browser module caching does not reuse the previous 0.2.2 JavaScript URL while testing this fix.
+- Improved recipe requirement presentation. Internal material-match tags such as `drakkenheim-component-fluid-sap` are now shown as friendly component names such as **Sap**, with rarity displayed separately as a compact badge.
+- Removed repetitive AND labels between normal requirement rows; a vertical requirement list now implies that all listed components are required. Explicit OR presentation remains for alternatives.
+
 ## 0.2.1
+
+Morelord Craftworks 0.2.1 improves Harvest session control and adds new GM-facing tools for Drakkenheim harvesting and randomized spellbooks. Harvest claims are now fully reversible until the GM finalizes the session, and the new Spellbook Generator provides a complete generate, review, reroll, award, and chat workflow.
 
 ### Added
 
@@ -691,6 +853,17 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Fixed Spellbook Generator clickable areas so the entire spell row no longer acts as a link.
 - Fixed Harvest award timing so no inventory changes occur when a player merely claims a component.
 
+### Notes
+
+- Foundry VTT v14 and D&D5e 5.3+ are required by the current Craftworks module manifest.
+- Morelord Core is required for account-based entitlement checks and entitled content packs.
+- Monsters of Drakkenheim harvesting enhancements require the appropriate Craftworks content entitlement and installed Drakkenheim source content.
+- Fixed large Harvest sessions where a player's expanded creature could collapse or appear to disappear after resolving a skill check before the player had claimed a component.
+- Harvest now preserves the player's exact scroll/viewport position across pending rolls, resolved checks, realtime claim synchronization, and manual creature expand/collapse actions. Long Harvest lists no longer jump back to the top after each interaction.
+- Redesigned player Harvest skill checks for large encounters. Players now select one Harvest skill at the top of the window and click **Roll Harvest Checks** once; Craftworks automatically makes a separate check against every unresolved creature using that skill.
+- Batch Harvest checks retain each creature's individual DC, roll total, success/failure state, and natural-20 two-claim behavior while updating the player window in one authoritative batch instead of rerendering after every creature.
+- Removed the repeated per-creature skill selectors and Roll buttons from player Harvest cards.
+
 ## 0.2.0
 
 - Added Harvest preflight controls listing active player characters with a per-character **Skip Skill Checks** option; selected characters receive automatic Harvest success and proceed directly to component claims.
@@ -711,6 +884,8 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 
 ## 0.1.0
 
+Initial public release of Morelord Craftworks.
+
 ### Added
 
 - Core Craftworks module framework for Foundry VTT v14.
@@ -718,13 +893,10 @@ Requires Morelord Core 0.5.1 or later. Publish and install Core 0.5.1 before thi
 - Materials and Recipes reference browsers.
 - Crafting workflow foundation and content-pack architecture.
 - Morelord Core entitlement integration boundary and socketlib multiplayer support.
-
 - Added the Player's Handbook recipe content-pack pipeline.
 - PHB recipes use Kibbles v1.1.3 for crafting rules and material requirements while resolving finished items from the exact 2024 Player's Handbook Equipment compendium at runtime.
-
 - Added the Dungeon Master's Guide recipe content-pack pipeline.
 - DMG recipes use Kibbles v1.1.3 for crafting rules and material requirements while resolving finished items from the exact 2024 Dungeon Master's Guide Equipment compendium at runtime.
-
 - Added the Monsters of Drakkenheim content pack with its own Antics & Rolls-derived material catalog.
 - Added 725 Drakkenheim material entries (145 defined components across five rarity tiers).
 - Added Monsters of Drakkenheim Appendix E recipes with runtime links to the installed official Drakkenheim item compendiums.

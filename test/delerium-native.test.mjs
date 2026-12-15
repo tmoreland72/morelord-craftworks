@@ -5,7 +5,7 @@ test('Delerium skill buttons use character bonuses and prepare native dice on th
   const names = ['game','foundry','MorelordCore','Hooks','ChatMessage','fromUuid'];
   const saved = names.map(key => [key,Object.getOwnPropertyDescriptor(globalThis,key)]);
   t.after(() => { for (const [key, descriptor] of saved) if (descriptor) Object.defineProperty(globalThis,key,descriptor); else delete globalThis[key]; });
-  globalThis.foundry = { applications: { api: { ApplicationV2: class { async _prepareContext(){return {}} }, HandlebarsApplicationMixin: Base => Base } }, utils: { deepClone: structuredClone, escapeHTML: String, mergeObject:(a,b)=>({...a,...b}) } };
+  globalThis.foundry = { applications: { api: { ApplicationV2: class { async _prepareContext(){return {}} async render(){return this} }, HandlebarsApplicationMixin: Base => Base } }, utils: { deepClone: structuredClone, escapeHTML: String, mergeObject:(a,b)=>({...a,...b}) } };
   const actor = { id: 'a', uuid: 'Actor.a', system: { skills: { arc: { total: 5 }, inv: { total: -1 }, sur: { total: 2 } } } };
   globalThis.fromUuid = async () => actor;
   const gm = { id:'gm',isGM:true,active:true };

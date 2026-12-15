@@ -45,7 +45,7 @@
           {{#if (eq state.status "failed")}}<p class="ml-text" data-tone="danger">Failed with {{state.total}}. No component recovered.</p>{{/if}}
           {{#if (eq state.status "no-results")}}<p class="ml-text" data-tone="warning">No compatible component is available.</p>{{/if}}
           {{#if (eq state.status "awaiting-claim")}}
-            <p class="ml-text" data-tone="success">{{#if (eq state.claimsAllowed 2)}}Natural 20! Choose {{state.claimsRemaining}} more component(s).{{else}}{{#if state.total includeZero=true}}Harvest succeeded with {{state.total}}.{{else}}Skill check skipped.{{/if}} Choose one component.{{/if}}</p>
+            <p class="ml-text" data-tone="success">{{#if state.total includeZero=true}}Harvest succeeded with {{state.total}}.{{else}}Skill check skipped.{{/if}} Choose one component. Beating its DC by 10 grants one extra item.</p>
           {{/if}}
           {{#if (eq state.status "claimed")}}<p class="ml-text" data-tone="success">Claimed {{state.claimedName}}.{{#if (eq state.claimsMade 2)}} Two components claimed.{{/if}}</p>{{/if}}
           <div class="ml-stack" data-gap="2">
@@ -73,7 +73,7 @@
       {{else if sessionCheckFailed}}<button type="button" data-action="done-creature"><i class="fa-solid fa-check"></i> Done</button>
       {{else if completed}}<button type="button" data-action="close">Close</button>
       {{else if isLastCreature}}<button type="button" data-action="done-creature"><i class="fa-solid fa-check"></i> Done</button>
-      {{else}}<button type="button" data-action="skip-creature">Skip Remaining</button><button type="button" data-action="next-creature" {{#unless canAdvance}}disabled{{/unless}}>Next <i class="fa-solid fa-arrow-right"></i></button>{{/if}}
+      {{else}}<button type="button" data-action="pass-creature">Skip Creature</button><button type="button" data-action="skip-creature">Skip Remaining</button><button type="button" data-action="next-creature" {{#unless canAdvance}}disabled{{/unless}}>Next <i class="fa-solid fa-arrow-right"></i></button>{{/if}}
     </div>
   </footer>
 </div>

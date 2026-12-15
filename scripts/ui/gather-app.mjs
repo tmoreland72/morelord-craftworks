@@ -17,6 +17,7 @@ export class GatherApp extends ScrollPreservingApplicationMixin(
     this.session = null;
     this.selectedTerrain = "grasslands";
     this.selectedCharacterUuids = null;
+    this.userHook = null;
   }
 
   static DEFAULT_OPTIONS = {
@@ -34,6 +35,7 @@ export class GatherApp extends ScrollPreservingApplicationMixin(
     this.session = session;
     return this.render();
   }
+  async close(options) { if (this.userHook != null) Hooks.off('updateUser', this.userHook); this.userHook = null; return super.close(options); }
 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -91,7 +93,8 @@ export class GatherApp extends ScrollPreservingApplicationMixin(
         return {
           actorUuid: participant.actorUuid,
           userId: participant.userId,
-          gmRoll: !state?.status && (!game.users.get(participant.userId)?.active || game.users.get(participant.userId)?.isGM),
+          gmRoll: !state?.status && !this.#activeUserForActor(actor),
+          pending: !state?.status,
           user: actor?.name ?? game.users.get(participant.userId)?.name ?? "Unknown",
           status: state?.status ?? "waiting",
           total: state?.total ?? null,
@@ -103,8 +106,26 @@ export class GatherApp extends ScrollPreservingApplicationMixin(
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    this.userHook ??= Hooks.on('updateUser', () => {if (this.rendered) void this.render();});
 
-    this.element.querySelectorAll("[data-gm-gather]").forEach(button => button.addEventListener("click", () => this.craftworks.socket.emit("gather.open", { session: this.session, actorUuid: button.dataset.gmGather }, { targetUserId: game.user.id })));
+    this.element.querySelectorAll("[data-gm-gather]").forEach(button => button.addEventListener("click", () => {
+      const actorUuid = button.dataset.gmGather;
+      const actor = game.actors.get(actorUuid.split('.').at(-1));
+      const target = this.#activeUserForActor(actor) ?? game.user;
+      const assignments = this.session.gatherActorsByUser;
+      for (const [userId, values] of Object.entries(assignments)) assignments[userId] = (Array.isArray(values) ? values : [values]).filter(uuid => uuid !== actorUuid);
+      (assignments[target.id] ??= []).push(actorUuid);
+      return this.craftworks.socket.emit('gather.open', {session: this.session, actorUuid}, {targetUserId: target.id});
+    }));
+    this.element.querySelector('[data-action="cancel-gather"]')?.addEventListener('click', async () => {
+      const sessionId = this.session?.id;
+      if (!sessionId) return;
+      if (this.session.status !== 'open') return ui.notifications.warn('This Gathering session is already being finalized.');
+      this.session.status = 'cancelled';
+      await Promise.all([...game.users].filter(user => user.active).map(user => this.craftworks.socket.emit('gather.complete', {sessionId, cancelled: true}, {targetUserId: user.id})));
+      this.session = null;
+      await this.close();
+    });
     this.element.querySelector("[name='terrain']")
       ?.addEventListener("change", event => {
         this.selectedTerrain = event.currentTarget.value;

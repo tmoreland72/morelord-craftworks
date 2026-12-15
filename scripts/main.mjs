@@ -518,8 +518,7 @@ Hooks.once("ready", async () => {
     },
     openGather: async () => {
       if (!game.user.isGM) throw new Error("Only the GM can initiate gathering.");
-      if (gmGatherApp?.rendered) await gmGatherApp.close();
-      gmGatherApp = new GatherApp(api);
+      gmGatherApp = gmGatherApp ?? new GatherApp(api);
       return gmGatherApp.render({ force: true });
     },
     openDeleriumSearch: async () => {
@@ -955,10 +954,9 @@ Hooks.once("ready", async () => {
     await playerGatherApp.setState(state);
   });
 
-  socket.on("gather.complete", async ({ sessionId }) => {
-    for (const app of playerGatherApps.values()) if (app.rendered) await app.close();
-    playerGatherApps.clear();
-    ui.notifications.info("Gathering has been completed by the GM.");
+  socket.on("gather.complete", async ({ sessionId, cancelled = false }) => {
+    for (const [key, app] of playerGatherApps) if (app.session?.id === sessionId) { if (app.rendered) await app.close(); playerGatherApps.delete(key); }
+    ui.notifications.info(cancelled ? 'Gathering was cancelled by the GM.' : "Gathering has been completed by the GM.");
   });
 
   socket.on("loot.complete", async data => {

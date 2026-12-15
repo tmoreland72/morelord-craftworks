@@ -2,6 +2,7 @@ import { DeleriumSearchPlayerApp } from "../ui/delerium-search-player-app.mjs";
 import { DeleriumSearchResultsApp } from "../ui/delerium-search-results-app.mjs";
 import { canRollForActor, rollAuthority } from "../../../morelord-core/scripts/services/chat-roll-requests.js";
 import { afterDiceAnimation } from "../../../morelord-core/scripts/services/dice-animation.js";
+import {SearchRollManagerApp} from '../../../morelord-core/scripts/ui/search-roll-manager-app.js';
 const ID = "morelord-craftworks";
 const escape = value => foundry.utils.escapeHTML(String(value ?? ""));
 
@@ -9,8 +10,9 @@ export function initializeDeleriumChatRequests(api) {
   const requests = MorelordCore.chatRequests;
   const channel = MorelordCore.socket.createChannel("craftworks.chat-search");
   const rollMessages = record => game.messages.filter(message => message.getFlag(ID, "chatSearchRoll")?.sessionMessageId === record.id);
-  const summary = session => `<section class="ml-chat-card ml-stack"><h3>Delerium Search · ${escape(session.zone.name)}</h3><dl class="ml-data-list">${Object.values(session.participants).map(entry => `<div><dt>${escape(game.actors.get(entry.actorUuid?.split(".").at(-1))?.name ?? "Missing character")}</dt><dd>${escape(entry.total ?? "—")} · ${entry.status === "declined" ? "Declined" : entry.status === "succeeded" ? "Pass" : "Fail"}</dd></div>`).join("")}</dl><p>${session.successes} successes · ${session.failures} failures</p><p>${session.status === "complete" ? session.randomEncounter ? "Random encounter required." : "No random encounter triggered." : "Waiting for search rolls."}</p>${session.status === "complete" ? `<p>${session.rewards.map(reward => `${escape(reward.formula)} ${escape(reward.name)}`).join("<br>") || "No delerium found."}</p>${session.result ? `<p>Awarded to ${escape(session.result.recipientName)}.</p>` : ""}<button type="button" data-ml-delerium-results>${session.randomEncounter ? "Open Search Results / Encounter" : "Open Search Results"}</button>` : `${(session.selectedCharacterUuids ?? []).filter(uuid => !Object.values(session.participants).some(entry => entry.actorUuid === uuid)).map(uuid => `<button type="button" data-ml-delerium-reopen="${escape(uuid)}">Reopen Search / Roll as GM · ${escape(game.actors.get(uuid.split(".").at(-1))?.name ?? "Character")}</button>`).join("")}<button type="button" data-ml-delerium-finalize>Finalize Search</button>`}</section>`;
+  const summary = session => `<section class="ml-chat-card ml-stack"><h3>Delerium Search · ${escape(session.zone.name)}</h3><dl class="ml-data-list">${Object.values(session.participants).map(entry => `<div><dt>${escape(game.actors.get(entry.actorUuid?.split(".").at(-1))?.name ?? "Missing character")}</dt><dd>${escape(entry.total ?? "—")} · ${entry.status === "declined" ? "Declined" : entry.status === "succeeded" ? "Pass" : "Fail"}</dd></div>`).join("")}</dl><p>${session.successes} successes · ${session.failures} failures</p><p>${session.status === "complete" ? session.randomEncounter ? "Random encounter required." : "No random encounter triggered." : "Waiting for search rolls."}</p>${session.status === "complete" ? `<p>${session.rewards.map(reward => `${escape(reward.formula)} ${escape(reward.name)}`).join("<br>") || "No delerium found."}</p>${session.result ? `<p>Awarded to ${escape(session.result.recipientName)}.</p>` : ""}<button type="button" data-ml-delerium-results>${session.randomEncounter ? "Open Search Results / Encounter" : "Open Search Results"}</button>` : `<button type="button" data-ml-delerium-progress>Open Search Progress</button>`}</section>`;
   async function finishSearch(record, session) {
+    if (session.status === 'cancelled') throw Error('This search was cancelled.');
     if (rollMessages(record).some(message => message._dice3danimating)) throw new Error("Wait for the search dice to finish before opening results.");
     if (!session.selectedCharacterUuids.every(uuid => Object.values(session.participants).some(entry => entry.actorUuid === uuid))) throw new Error("Each character must roll or decline before finalizing.");
     if (session.status !== "complete") await api.deleriumSearch.finalize(session.id);
@@ -26,6 +28,7 @@ export function initializeDeleriumChatRequests(api) {
     void afterDiceAnimation(rollMessages(record), async () => {
       if (!game.messages.get(record.id) || rollMessages(record).some(message => message._dice3danimating)) return;
       const session = api.sessions.import(record.getFlag(ID, "chatSearch"));
+      if (session.status === 'cancelled') return;
       if (session.selectedCharacterUuids.every(uuid => Object.values(session.participants).some(entry => entry.actorUuid === uuid))) await finishSearch(record, session);
       else await record.update({ content: summary(session) });
     }, "craftworks.delerium").catch(error => ui.notifications.warn(`Search rolls recorded. Use Finalize Search to retry: ${error.message}`));
@@ -33,7 +36,7 @@ export function initializeDeleriumChatRequests(api) {
   async function resolveSearch({ sessionMessageId }, context) {
     const record = game.messages.get(sessionMessageId);
     const stored = record?.author?.isGM && record.getFlag(ID, "chatSearch");
-    if (!stored || !stored.selectedCharacterUuids.includes(context.actor?.uuid)) return { accepted: false, reason: "This search is unavailable." };
+    if (!stored || stored.status !== 'open' || !stored.selectedCharacterUuids.includes(context.actor?.uuid)) return { accepted: false, reason: "This search is unavailable." };
     const session = api.sessions.import(stored);
     const userId = `actor:${context.actor.id}`;
     if (!session.participants[userId]) {
@@ -65,6 +68,12 @@ export function initializeDeleriumChatRequests(api) {
     resolve: resolveSearch
   }, { serialize: "craftworks.delerium" });
   const windows = new Map();
+  channel.on('close', async ({messageId}, execution) => {
+    if (!game.users.get(execution.senderUserId)?.isGM) throw Error('Only a GM can close search windows.');
+    for (const [actorUuid, app] of [...windows]) if (app.session?.messageId === messageId) {
+      await app.close(); windows.delete(actorUuid);
+    }
+  });
   channel.on("open", async ({ session, actorUuid }, execution) => {
     if (!game.users.get(execution.senderUserId)?.isGM || !session?.selectedCharacterUuids?.includes(actorUuid)) throw new Error("Only a GM can open a selected character's search.");
     await windows.get(actorUuid)?.close();
@@ -102,6 +111,16 @@ export function initializeDeleriumChatRequests(api) {
     await finishSearch(message, api.sessions.import(message.getFlag(ID, "chatSearch")));
     return { accepted: true };
   }, { serialize: "craftworks.delerium" });
+  channel.on('cancel', async ({messageId}, execution) => {
+    const record = game.messages.get(messageId);
+    if (!game.users.get(execution.senderUserId)?.isGM || !record?.author?.isGM || rollAuthority(record)?.id !== game.user.id) throw Error('Only the active GM can cancel this search.');
+    const session = api.sessions.import(record.getFlag(ID, 'chatSearch'));
+    if (session.status !== 'open') throw Error('This search is no longer open.');
+    session.status = 'cancelled';
+    await record.update({content: '<section class="ml-chat-card"><h3>Delerium Search · Cancelled</h3><p>Earlier roll results remain in chat.</p></section>', [`flags.${ID}.chatSearch`]: foundry.utils.deepClone(session)});
+    await channel.emit('close', {messageId}, {target: 'everyone'});
+    return {accepted: true};
+  }, {serialize: 'craftworks.delerium'});
   channel.on("award", async ({ messageId, recipientUuid }, execution) => {
     const message = game.messages.get(messageId);
     if (!game.user.isGM || !game.users.get(execution.senderUserId)?.isGM || !message?.author?.isGM || rollAuthority(message)?.id !== game.user.id) throw new Error("Only the active GM can award search results.");
@@ -115,6 +134,9 @@ export function initializeDeleriumChatRequests(api) {
     return foundry.utils.deepClone(session);
   }, { serialize: "craftworks.delerium" });
   Hooks.on("renderChatMessageHTML", (message, html) => {
+    const progress = html.querySelector("[data-ml-delerium-progress]");
+    if (progress && !game.user.isGM) progress.remove();
+    else progress?.addEventListener("click", () => openProgress(message));
     html.querySelectorAll?.("[data-ml-delerium-reopen]").forEach(button => {
       if (!game.user.isGM) { button.remove(); return; }
       button.addEventListener("click", async () => {
@@ -150,7 +172,7 @@ export function initializeDeleriumChatRequests(api) {
   // Recover already-finished searches after an upgrade/reload without repeating dice or awards.
   for (const record of game.messages) {
     const session = record.author?.isGM && record.getFlag(ID, "chatSearch");
-    if (!session || rollAuthority(record)?.id !== game.user.id) continue;
+    if (!session || session.status === 'cancelled' || rollAuthority(record)?.id !== game.user.id) continue;
     const recover = async () => {
       if (!record.whisper?.length) await record.update({ whisper: game.users.filter(user => user.isGM).map(user => user.id) });
       if ((session.status === "complete" || session.selectedCharacterUuids.every(uuid => Object.values(session.participants).some(entry => entry.actorUuid === uuid)))
@@ -159,6 +181,24 @@ export function initializeDeleriumChatRequests(api) {
       }
     };
     void recover().catch(error => ui.notifications.error(`Could not restore saved search results: ${error.message}`));
+  }
+  async function openProgress(record) {
+    const existing = foundry.applications.instances?.get(`${ID}-search-progress-${record.id}`);
+    if (existing) return existing.render({force: true, focus: true});
+    return new SearchRollManagerApp({moduleId: ID, messageId: record.id,
+      read: () => record.getFlag(ID, 'chatSearch'),
+      reopen: actorUuid => channel.executeAsUser('reopen', {messageId: record.id, actorUuid}, rollAuthority(record)?.id),
+      cancel: () => channel.executeAsUser('cancel', {messageId: record.id}, rollAuthority(record)?.id),
+      finalize: async () => {
+        await channel.executeAsUser('finalize', {messageId: record.id}, rollAuthority(record)?.id);
+        const session = api.sessions.import(record.getFlag(ID, 'chatSearch'));
+        const facade = {...api, deleriumSearch: {rollAndAward: async (_id, recipientUuid) => {
+          Object.assign(session, await channel.executeAsUser('award', {messageId: record.id, recipientUuid}, rollAuthority(record)?.id));
+          return session.result;
+        }}};
+        return new DeleriumSearchResultsApp(facade, session).render({force: true});
+      }
+    }).render({force: true});
   }
   return async (zoneId, actorUuids) => {
     if (!game.user.isGM) throw new Error("Only a GM can request Delerium Search.");
@@ -169,6 +209,7 @@ export function initializeDeleriumChatRequests(api) {
     session.messageId = record.id;
     await record.setFlag(ID, "chatSearch", foundry.utils.deepClone(session));
     for (const actorUuid of session.selectedCharacterUuids) await openCharacter(record, actorUuid);
+    await openProgress(record);
     return session;
   };
 }

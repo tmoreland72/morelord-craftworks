@@ -7,21 +7,20 @@
     </div>
 
     <div class="ml-surface ml-section ml-craftworks-panel ml-stack" data-gap="3">
-      <div class="ml-section-heading"><div><h2>Player Progress</h2><p>Review each character’s participation and resolved checks.</p></div></div>
+      <div class="ml-section-heading"><div><h2>Player Windows</h2></div></div>
+      <div class="ml-roll-progress">
       {{#each progress}}
-        <div class="ml-craftworks-progress-user">
-          <strong>{{user}}</strong>
-          {{#if gmRoll}}<button type="button" data-gm-gather="{{actorUuid}}"><i class="fa-solid fa-dice-d20"></i> Roll as GM</button>{{/if}}
-          <span>{{status}}{{#if total}} [{{total}}]{{/if}}</span>
-          {{#if result}}
-            <span class="ml-craftworks-result" data-document-uuid="{{result.itemUuid}}"><img src="{{result.img}}" alt="{{result.name}}"> {{result.name}} ×{{result.quantity}}</span>
-            {{#if result.recipientName}}<span>Recipient: {{result.recipientName}}</span>{{/if}}
-          {{/if}}
+        <div class="ml-roll-progress__row">
+          <div class="ml-stack" data-gap="1"><strong>{{user}}</strong><small>{{status}}{{#if total}} [{{total}}]{{/if}}</small>{{#if result}}<span class="ml-craftworks-result" data-document-uuid="{{result.itemUuid}}"><img src="{{result.img}}" alt="{{result.name}}"> {{result.name}} ×{{result.quantity}}</span>{{#if result.recipientName}}<small>Recipient: {{result.recipientName}}</small>{{/if}}{{/if}}</div>
+          {{#if pending}}<button type="button" data-gm-gather="{{actorUuid}}"><i class="fa-solid fa-window-restore"></i> {{#if gmRoll}}Roll as GM{{else}}Reopen Window{{/if}}</button>{{/if}}
+
         </div>
       {{/each}}
+      </div>
     </div>
 
     <footer class="ml-form-footer ml-page-footer ml-actions">
+      <button type="button" data-action="cancel-gather">Cancel Gathering</button>
       <button type="button" data-action="finalize"><i class="fa-solid fa-flag-checkered"></i> Finalize Gathering</button>
     </footer>
   {{else}}

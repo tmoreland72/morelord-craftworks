@@ -181,9 +181,11 @@ export class HarvestService {
     creatureContexts = null,
     harvestActorsByUser = {},
     skipSkillChecks = false,
+    harvestAllCreatures = false,
     rollMode = "creature"
   } = {}) {
     if (skipSkillChecks === true && !game.user.isGM) throw new Error("Only the GM can skip Harvest skill checks.");
+    if (harvestAllCreatures === true && !game.user.isGM) throw Error('Only the GM can override the Drakkenheim harvest limit.');
     let creatures =
       Array.isArray(creatureContexts)
         ? foundry.utils.deepClone(creatureContexts)
@@ -247,6 +249,7 @@ export class HarvestService {
       harvestActorsByUser: foundry.utils.deepClone(harvestActorsByUser ?? {}),
       harvestRolls: {},
       skipSkillChecks: skipSkillChecks === true,
+      harvestAllCreatures: harvestAllCreatures === true,
       rollMode,
       participantProgress: {}
     });
@@ -260,7 +263,7 @@ export class HarvestService {
             };
             continue;
           }
-          if (!session.skipSkillChecks && (rollMode === "session" || creature.harvestMode !== "drakkenheim")) continue;
+          if (!session.skipSkillChecks) continue;
           await this.recordAttempt({ sessionId: session.id, userId, actorUuid, creatureTokenUuid: creature.tokenUuid });
         }
       }
@@ -454,6 +457,7 @@ export class HarvestService {
 
   #buildSuccessfulState({
     ignoreComponentDC = false,
+    checkDC = null,
     creature,
     userId,
     actorUuid,
@@ -484,14 +488,7 @@ export class HarvestService {
         )
       );
 
-    const claimsAllowed =
-      Math.min(
-        choices.length,
-        doubleClaimEnabled
-        && Number(naturalD20) === 20
-          ? 2
-          : 1
-      );
+    const claimsAllowed = 1;
 
     return {
       userId,
@@ -525,7 +522,8 @@ export class HarvestService {
           ?? choice.name,
         category:
           choice.category ?? null,
-        quantity: Number(choice.quantity ?? 1),
+        quantity: Number(choice.quantity ?? 1) + (doubleClaimEnabled && total != null
+          && Number(total) >= Number(checkDC ?? choice.harvestDc ?? creature.dc) + 10 ? 1 : 0),
         quantityFormula: choice.quantityFormula ?? "1",
         harvestDc: choice.harvestDc ?? null,
         harvestKind: choice.harvestKind ?? null,
@@ -558,7 +556,7 @@ export class HarvestService {
     const key = harvestParticipantKey(actorUuid, creature.tokenUuid);
     if (session.participants[key]?.status) throw new Error("This player has already attempted to harvest this creature.");
 
-    if (session.skipSkillChecks === true || (session.rollMode !== "session" && creature.harvestMode === "drakkenheim")) {
+    if (session.skipSkillChecks === true) {
       const state = this.#buildSuccessfulState({ creature, userId, actorUuid, skillId: null, total: null });
       session.participants[key] = state;
       if (state.status === "no-results") {
@@ -604,6 +602,7 @@ export class HarvestService {
     const successState =
       this.#buildSuccessfulState({
         ignoreComponentDC: session.rollMode === "session",
+        checkDC: session.rollMode === 'session' ? getHarvestSessionDC(session) : null,
         creature,
         userId,
         actorUuid,
@@ -651,12 +650,18 @@ export class HarvestService {
     if (!session || session.status !== "open") throw new Error("This harvest session is no longer open.");
     const actors = session.harvestActorsByUser?.[userId] ?? [];
     if (!(Array.isArray(actors) ? actors : [actors]).includes(actorUuid)) throw new Error("This character is not part of the Harvest session.");
-    if (!["next", "skip", "done"].includes(action)) throw new Error("Invalid Harvest action.");
+    if (!["next", "skip", "done", "pass"].includes(action)) throw new Error("Invalid Harvest action.");
     if ((session.completedParticipantIds ?? []).includes(actorUuid)) return session;
     session.participantProgress ??= {};
     const index = session.participantProgress[actorUuid] ?? 0;
     if (session.creatures[index]?.tokenUuid !== creatureTokenUuid) throw new Error("This Harvest page has already changed. Reopen the window.");
-    if (action === "next") {
+    if (action === 'pass') {
+      if (index >= session.creatures.length - 1) throw Error('Use Done on the last creature.');
+      const key = harvestParticipantKey(actorUuid, creatureTokenUuid);
+      const state = session.participants[key];
+      if (!state || state.status === 'awaiting-claim') session.participants[key] = {...state, userId, actorUuid, creatureTokenUuid, status: state?.claimsMade ? 'claimed' : 'skipped', claimsRemaining: 0};
+      session.participantProgress[actorUuid] = index + 1;
+    } else if (action === "next") {
       const state = this.getParticipant(sessionId, actorUuid, creatureTokenUuid);
       if (state?.status === "awaiting-claim" && (state.claimsMade > 0 || !(state.choices ?? []).some(choice => {
         const componentId = choice.componentId ?? `${creatureTokenUuid}::${choice.materialId}`;
@@ -728,6 +733,11 @@ export class HarvestService {
     );
     const isExclusiveComponent =
       creature?.harvestMode === "drakkenheim";
+    const limitedDrakkenheim = isExclusiveComponent && !session.harvestAllCreatures;
+    if (limitedDrakkenheim && session.results.some(result => result.actorUuid === actorUuid
+      && session.creatures.find(entry => entry.tokenUuid === result.creatureTokenUuid)?.harvestMode === 'drakkenheim')) {
+      throw new Error('This character has already chosen a Drakkenheim component this Harvest.');
+    }
 
     if (
       (state.claimedComponentIds ?? [])
@@ -783,7 +793,9 @@ export class HarvestService {
     // Lookups above may yield to another claim or the character's Done action.
     if (state.status !== "awaiting-claim" || (session.completedParticipantIds ?? []).includes(actorUuid)
       || (state.claimedComponentIds ?? []).includes(resolvedComponentId)
-      || (isExclusiveComponent && session.results.some(result => result.creatureTokenUuid === creatureTokenUuid && result.componentId === resolvedComponentId))) {
+      || (isExclusiveComponent && session.results.some(result => result.creatureTokenUuid === creatureTokenUuid && result.componentId === resolvedComponentId))
+      || (limitedDrakkenheim && session.results.some(result => result.actorUuid === actorUuid
+        && session.creatures.find(entry => entry.tokenUuid === result.creatureTokenUuid)?.harvestMode === 'drakkenheim'))) {
       throw new Error("That component is no longer available to this character.");
     }
 
@@ -894,6 +906,15 @@ export class HarvestService {
 
     // Reserve the finite component before writing flags, which can yield to another player.
     session.results.push(result);
+    if (limitedDrakkenheim) {
+      for (const other of session.creatures.filter(entry => entry.harvestMode === 'drakkenheim' && entry.tokenUuid !== creatureTokenUuid)) {
+        const otherKey = harvestParticipantKey(actorUuid, other.tokenUuid);
+        const entry = session.participants[otherKey];
+        if (!entry || entry.status === 'awaiting-claim') session.participants[otherKey] = {
+          ...entry, userId, actorUuid, creatureTokenUuid: other.tokenUuid, status: 'skipped', claimsRemaining: 0
+        };
+      }
+    }
 
     await this.#writeHarvestRecord(creatureTokenUuid, actor.uuid, {
       status: state.status,

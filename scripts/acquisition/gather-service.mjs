@@ -160,7 +160,8 @@ export class GatherService {
       0.25,
       Number(getSetting(SETTINGS.GATHER_QUANTITY_MULTIPLIER) ?? 1)
     );
-    const quantity = Math.max(1, Math.round(baseQuantity * quantityMultiplier));
+    const quantity = Math.max(1, Math.round(baseQuantity * quantityMultiplier))
+      + (numericTotal >= Number(session.terrain.dc) + 10 ? 1 : 0);
     const actor = await fromUuid(actorUuid);
     if (!actor) throw new Error("The gathering character could not be resolved.");
 
@@ -198,6 +199,7 @@ export class GatherService {
   async #finalize(sessionId) {
     const session = this.sessions.get(sessionId);
     if (!session) throw new Error("Gathering session not found.");
+    if (session.status === 'cancelled') throw Error('This gathering session was cancelled.');
     if (session.status === 'complete' && session.summaryPosted) return session;
     session.status = 'finalizing';
     try {

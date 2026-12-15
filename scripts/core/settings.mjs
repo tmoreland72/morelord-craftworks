@@ -12,6 +12,7 @@ const SETTINGS = Object.freeze({
   HARVEST_RARE_BIAS: "harvestRareBias",
   HARVEST_NAT20_DOUBLE_CLAIM: "harvestNat20DoubleClaim",
   HARVEST_SELECTED_CHARACTER_UUIDS: "harvestSelectedCharacterUuids",
+  HARVEST_OVERRIDES: "harvestOverrides",
 
   DELERIUM_SEARCH_DEFAULTS: "deleriumSearchDefaults",
 
@@ -55,6 +56,7 @@ export function registerSettings() {
   registerContentPackSettings();
   registerString(SETTINGS.CRAFTING_FACILITY_RULES, "Crafting Facility Rules", "{}");
   registerString(SETTINGS.DELERIUM_SEARCH_DEFAULTS, "Delerium Search Defaults", "{}");
+  registerString(SETTINGS.HARVEST_OVERRIDES, "Harvest Overrides", "{}");
 
   registerBoolean(
     SETTINGS.USE_PARTY_RECIPIENT,
@@ -115,7 +117,7 @@ export function registerSettings() {
   registerNumber(SETTINGS.HARVEST_RARE_BIAS, "Harvest Rare Result Bias (%)", 0);
   registerBoolean(
     SETTINGS.HARVEST_NAT20_DOUBLE_CLAIM,
-    "Natural 20 Grants Two Harvest Claims",
+    "Beating Harvest DC by 10 Grants an Extra Item",
     true
   );
 

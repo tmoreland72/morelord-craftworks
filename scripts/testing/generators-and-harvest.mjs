@@ -103,6 +103,7 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
       let actor, other, scene, app, gmApp, session;
       const messages = new Set(game.messages.map(message => message.id));
       const originalRoll = api.adapter.rollSkill;
+      const originalOverrides = game.settings.get("morelord-craftworks", "harvestOverrides");
       let rolls = 0;
       try {
         actor = await Actor.create({ name: "Harvest walkthrough regression", type: "character" });
@@ -120,11 +121,16 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
         gmApp = await api.openHarvest();
         const skip = gmApp.element.querySelector('[name="skipSkillChecks"]');
         const single = gmApp.element.querySelector('[name="singleSkillCheck"]');
-        assert(skip && single && !skip.checked && !single.checked, "Both Harvest check options must default to unchecked.");
+        assert(skip && single, "Harvest Overrides must render both check options.");
+        if (skip.checked) skip.click();
+        if (single.checked) single.click();
         single.click();
         assert(gmApp.singleSkillCheck && !gmApp.skipSkillChecks, "One-check selection must reach the GM state.");
+        assert(skip.disabled, "One-check mode must disable Skip Skill Checks.");
+        single.click();
         skip.click();
-        assert(!single.checked && !gmApp.singleSkillCheck && gmApp.skipSkillChecks, "Skipping checks must clear one-check mode.");
+        assert(single.disabled && !single.checked && !gmApp.singleSkillCheck && gmApp.skipSkillChecks, "Skipping checks must disable one-check mode.");
+        skip.click();
         single.click();
         assert(!skip.checked && !gmApp.skipSkillChecks && gmApp.singleSkillCheck, "One-check mode must clear skip checks.");
         await capture(gmApp, "harvest-check-options");
@@ -174,7 +180,7 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
         await capture(app, "harvest-walkthrough-final");
         app.element.querySelector('[data-action="done-creature"]').click();
         await until(() => !app.rendered && session.completedParticipantIds?.includes(actor.uuid), "Done did not tell the GM this player is completed.");
-        assert(gmApp.element.querySelector('.ml-craftworks-harvest-player-progress-row').textContent.includes("Harvesting Completed"), "The GM progress row must show completion.");
+        assert(gmApp.element.querySelector('.ml-roll-progress__row').textContent.includes("Harvesting Completed"), "The GM progress row must show completion.");
         assert(session.results.length === 1 && !actor.items.size, "Done must retain reservations without awarding inventory.");
         await open(actor);
         assert(app.element.textContent.includes("Harvesting Completed") && !app.element.querySelector('[data-action="claim"]'), "Completed players cannot claim again after reopening.");
@@ -238,6 +244,8 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
 
       } finally {
         api.adapter.rollSkill = originalRoll;
+        await gmApp?.overrideSave;
+        await game.settings.set("morelord-craftworks", "harvestOverrides", originalOverrides);
         await app?.close(); await gmApp?.close();
         if (session) api.sessions.delete(session.id);
         for (const message of game.messages.filter(message => !messages.has(message.id) && [actor?.id, other?.id].includes(message.speaker?.actor))) await message.delete();

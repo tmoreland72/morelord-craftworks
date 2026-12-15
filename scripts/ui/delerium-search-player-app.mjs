@@ -1,4 +1,5 @@
 import { MODULE_TITLE } from "../constants.mjs";
+import {watchSearchCancellation} from '../../../morelord-core/scripts/ui/search-cancellation.js';
 import { ScrollPreservingApplicationMixin } from "./scroll-preserving-application-mixin.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -10,10 +11,12 @@ export class DeleriumSearchPlayerApp extends ScrollPreservingApplicationMixin(Ha
     this.craftworks = craftworks; this.session = session; this.actorUuid = actorUuid;
     this.searchState = Object.values(session.participants ?? {}).find(state => state.actorUuid === actorUuid) ?? null;
     this.pendingRoll = null; this.rolling = false;
+    this.stopCancellationWatch = watchSearchCancellation(this, 'morelord-craftworks', session.messageId);
   }
   static DEFAULT_OPTIONS = { id: "morelord-craftworks-delerium-search-player", classes: ["ml-window", "ml-craftworks-module", "ml-craftworks-window"], position: { width: 680, height: "auto" }, window: { title: `${MODULE_TITLE} — Delerium Search`, resizable: true } };
   static PARTS = { content: { template: "modules/morelord-craftworks/templates/delerium-search-player.hbs" } };
   setState(state) { this.searchState = state; return this.render(); }
+  async close(options) { this.stopCancellationWatch(); return super.close(options); }
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const actor = await fromUuid(this.actorUuid);

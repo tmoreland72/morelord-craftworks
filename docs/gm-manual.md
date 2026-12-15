@@ -159,7 +159,7 @@ The selected Group actor becomes the default recipient for supported acquisition
 | **Minimum Choices**              | Sets the lower bound for component choices.               |
 | **Maximum Choices**              | Sets the upper bound for component choices.               |
 | **Rare Result Bias (%)**         | Shifts random choices toward rarer components.            |
-| **Natural 20 Grants Two Claims** | Gives a second claim when the active d20 is a natural 20. |
+| **DC +10 Grants an Extra Item** | Adds one unit of the chosen item when the check total meets or exceeds its DC by 10. |
 
 ### Gathering
 
@@ -356,11 +356,13 @@ At least one defeated NPC and one player character must be selected. Each select
 
 ### Monitor checks and claims
 
-Each character sees one creature at a time in the larger right panel and their own reserved components in the left panel. Non-Drakkenheim creatures require one **Roll Harvest Check** each. Success exposes component choices; failure consumes that character’s attempt for that creature. Drakkenheim creatures open directly to component choices without a skill check. Reopening restores the current creature and its recorded outcomes; retrying delivery does not reroll. Before starting, the GM can enable **Skip Skill Checks** in the Skill Checks section to send all included characters directly to component choices, including Drakkenheim harvesting. Skipping does not grant a natural-20 bonus or reset previous attempts. When checks are enabled, the optional natural-20 double-component bonus still applies.
+Each character works through one creature at a time. Every creature, including Drakkenheim creatures, requires a successful **Roll Harvest Check** unless **Skip Skill Checks** is enabled. Failure consumes the attempt. A natural 20 does not grant a quantity bonus by itself. When **DC +10 Grants an Extra Item** is enabled (default), meeting or exceeding the applicable DC by 10 adds one unit of the chosen item; this is one component choice, not two different choices.
+
+**Harvest Overrides** contains three remembered on/off options, all initially off. **Skip Skill Checks** exposes choices without rolling and grants no extra item; it disables **One Check for All Creatures**. **One Check for All Creatures** uses one check per character against the lowest selected creature DC and disables **Skip Skill Checks**. Uncheck the selected option to enable the other. **Harvest All Creatures** overrides the Drakkenheim limit of one component choice from one creature per character per session; it allows each character to harvest every selected creature. These choices become the defaults for the next Harvest and are shared world settings for GMs. Existing attempt records are preserved. Reopening restores recorded rolls and claims rather than rerolling.
 
 A claim reserves a component but does not add it to inventory. Open Harvest windows synchronize reservations and claimants. Drakkenheim parts are exclusive; standard components can be harvested independently by each character.
 
-**Next** replaces the current creature after its check and available claims are resolved. **Skip Remaining** ends the character’s remaining opportunities; on the last creature, **Done** is the only navigation button and can also finish without taking a remaining claim. Both finish actions mark that character **Harvesting Completed** in the GM’s progress view and close their window. Existing claims remain reserved for **Finalize Harvest**. Reopening a completed character shows their claim ledger without further checks or claims.
+**Skip Creature** passes over the current creature without taking a remaining claim. **Next** replaces the current creature after its check and available claims are resolved. **Skip Remaining** ends the character’s remaining opportunities; on the last creature, **Done** is the only navigation button and can also finish without taking a remaining claim. Both finish actions mark that character **Harvesting Completed** in the GM’s progress view and close their window. Existing claims remain reserved for **Finalize Harvest**. Reopening a completed character shows their claim ledger without further checks or claims.
 
 ![The GM view tracks every participant's checks, outcomes, and component claims in real time.](/docs-assets/morelord-craftworks/assets/harvest-gm-results.png)
 
@@ -368,13 +370,15 @@ A claim reserves a component but does not add it to inventory. Open Harvest wind
 
 - **Finalize Harvest** awards reserved items, marks them delivered, creates one consolidated chat card per recipient, and closes the session.
 - **Reset Harvest** clears attempt state so the scene can be harvested again. Unfinalized claims have not entered inventories.
-- **Cancel Harvest** discards the session, clears its attempt state, closes the windows, and awards nothing.
+- **Cancel Harvest** discards the unfinalized session, closes its windows, and awards nothing. Recorded attempts remain until Reset Harvest is used.
 
 Finalization is designed to avoid duplicate delivery if it is retried after an interruption.
 
 ![A finalized Harvest produces a consolidated, linked award card.](/docs-assets/morelord-craftworks/assets/harvest-award-chat-card.png)
 
 ## Run Gather
+
+**Player Windows** offers **Reopen Window** for a connected player or **Roll as GM** when no player is connected, including after a disconnect. **Cancel Gathering** closes that session’s character windows and awards nothing; recorded attempts remain. **Finalize Gathering** delivers reserved results once. Meeting the Gather DC by 10 or more adds one item to the normal generated quantity; a natural 20 alone grants no extra item.
 
 Gather is a GM-started, scene-based opportunity for individual characters.
 
@@ -434,6 +438,8 @@ Every generated hoard includes potion and spell-scroll rewards in addition to it
 ![The final hoard card records what the chosen recipient received.](/docs-assets/morelord-craftworks/assets/hoard-award-chat-card.png)
 
 ## Delerium Search
+
+The GM’s **Delerium Search** progress page shows every selected character and their status. Pending characters have **Reopen Window** when a player is connected, or **Roll as GM** when offline. The same page is used by Game Master’s Delerium Search request. **Cancel Search** cancels unresolved work and closes the character windows, preserving earlier chat rolls. **Finalize Search** requires every character to roll or decline; after completion it becomes **Open Search Results**. The private chat record has **Open Search Progress** to recover the page; individual roll and reopen controls live on the page. Native roll cancellation leaves a request pending and retries reuse submitted dice.
 
 Enable the Drakkenheim Content Pack and its installed source module, then open **Delerium Search** under **Acquire**. Choose an area and participating characters. Connected players roll Arcana, Investigation, or Survival; the GM can roll for offline characters. The search takes one hour per quarter-mile hex. Outer City checks are DC 15; Inner City checks are DC 20. A success earns one success, or two when beating the DC by 5 or rolling a natural 20. Two failed character checks trigger a random encounter.
 
@@ -571,7 +577,7 @@ With the Drakkenheim content pack enabled and access available, Craftworks first
 
 Some creatures also include an **Items:** entry or special handling rule. Craftworks presents it as **Special Harvest Items / Instructions**. This information is intentionally GM-facing and informational: it calls attention to exceptional treasure or procedures outside the ordinary material reservation workflow.
 
-Players work through one creature at a time, reserve available components, and select Next, Skip Remaining, or Done. Drakkenheim creatures require no Harvest skill check. Claimed components stay reserved until the GM finalizes awards.
+Players work through one creature at a time, reserve available components, and select Next, Skip Remaining, or Done. Drakkenheim creatures require a Harvest check unless Skip Skill Checks is enabled. Claimed components stay reserved until the GM finalizes awards.
 
 ### Graceful fallback
 

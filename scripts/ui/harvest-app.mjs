@@ -22,8 +22,11 @@ export class HarvestPrototypeApp extends ScrollPreservingApplicationMixin(
     this.preflightCreatures = null;
     this.selectedPreflightCreatureUuids = new Set();
     this.selectedCharacterUuids = null;
-    this.skipSkillChecks = false;
-    this.singleSkillCheck = false;
+    let overrides = {};
+    try { overrides = JSON.parse(game.settings.get(MODULE_ID, SETTINGS.HARVEST_OVERRIDES) || '{}'); } catch { /* Use initial defaults. */ }
+    this.skipSkillChecks = overrides.skipSkillChecks === true;
+    this.singleSkillCheck = !this.skipSkillChecks && overrides.singleSkillCheck === true;
+    this.harvestAllCreatures = overrides.harvestAllCreatures === true;
   }
 
   static DEFAULT_OPTIONS = {
@@ -273,6 +276,7 @@ export class HarvestPrototypeApp extends ScrollPreservingApplicationMixin(
       playerCharacters,
       skipSkillChecks: this.skipSkillChecks,
       singleSkillCheck: this.singleSkillCheck,
+      harvestAllCreatures: this.harvestAllCreatures,
       hasSpecialHarvestItems:
         deadCreatures.some(
           creature =>
@@ -288,14 +292,24 @@ export class HarvestPrototypeApp extends ScrollPreservingApplicationMixin(
     this.element.querySelector("[data-action='start']")
       ?.addEventListener("click", () => this.#startHarvest());
 
-    for (const name of ["skipSkillChecks", "singleSkillCheck"]) {
+    const updateOverrideControls = () => {
+      if (!this.element.querySelector('[name="skipSkillChecks"]')) return;
+      MorelordCore.ui.setDisabled(this.element.querySelector('[name="skipSkillChecks"]'), this.singleSkillCheck ? 'One Check for All Creatures is selected.\nUncheck it to skip skill checks.' : '');
+      MorelordCore.ui.setDisabled(this.element.querySelector('[name="singleSkillCheck"]'), this.skipSkillChecks ? 'Skip Skill Checks is selected.\nUncheck it to use one check.' : '');
+    };
+    if (!this.session) updateOverrideControls();
+    for (const name of ["skipSkillChecks", "singleSkillCheck", "harvestAllCreatures"]) {
       this.element.querySelector(`[name='${name}']`)?.addEventListener("change", event => {
         this[name] = event.currentTarget.checked;
-        if (this[name]) {
+        if (this[name] && name !== 'harvestAllCreatures') {
           const other = name === "skipSkillChecks" ? "singleSkillCheck" : "skipSkillChecks";
           this[other] = false;
           this.element.querySelector(`[name='${other}']`).checked = false;
         }
+        updateOverrideControls();
+        const defaults = JSON.stringify({skipSkillChecks: this.skipSkillChecks, singleSkillCheck: this.singleSkillCheck, harvestAllCreatures: this.harvestAllCreatures});
+        this.overrideSave = (this.overrideSave ?? Promise.resolve()).then(() => game.settings.set(MODULE_ID, SETTINGS.HARVEST_OVERRIDES, defaults))
+          .catch(error => ui.notifications.error(error.message));
       });
     }
 
@@ -454,6 +468,7 @@ export class HarvestPrototypeApp extends ScrollPreservingApplicationMixin(
           creatureContexts,
           harvestActorsByUser,
           skipSkillChecks: this.skipSkillChecks,
+          harvestAllCreatures: this.harvestAllCreatures,
           rollMode: this.singleSkillCheck ? "session" : "creature"
         });
 

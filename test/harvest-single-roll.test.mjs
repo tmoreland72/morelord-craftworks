@@ -4,7 +4,7 @@ import { AcquisitionSessionManager } from "../scripts/acquisition/session-manage
 globalThis.foundry = { applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: Base => Base } } };
 const { HarvestService } = await import("../scripts/acquisition/harvest-service.mjs");
 
-test("one authoritative Harvest total uses the lowest DC, preserves nat20 bonus, ignores bypass and duplicate submissions", async () => {
+test("one authoritative Harvest total uses the lowest DC, grants DC +10 quantity, ignores bypass and duplicate submissions", async () => {
   globalThis.foundry = { utils: { deepClone: structuredClone, randomID: () => "session" } };
   globalThis.canvas = { scene: { id: "test" } };
   globalThis.game = { user: { id: "gm" }, settings: { get: (_module, key) => key === "harvestNat20DoubleClaim" } };
@@ -24,8 +24,10 @@ test("one authoritative Harvest total uses the lowest DC, preserves nat20 bonus,
   const states = Object.values(session.participants);
   assert.deepEqual(states.map(s => s.total), [20, 20]);
   assert.deepEqual(states.map(s => s.status), ["awaiting-claim", "awaiting-claim"]);
-  assert.equal(states[0].claimsAllowed, 2);
-  assert.equal(states[1].claimsAllowed, 2);
+  assert.equal(states[0].claimsAllowed, 1);
+  assert.equal(states[1].claimsAllowed, 1);
+  assert.equal(states[0].choices[0].quantity, 2);
+  assert.equal(states[1].choices[0].quantity, 2);
   assert.deepEqual(await service.updatePlayerCompletions(session.id), []);
   assert.equal(session.completedParticipantIds, undefined);
   await service.recordBatchAttempt({ ...args, total: 99 });
@@ -77,7 +79,7 @@ test("GM skip opens all component choices without a roll or nat20 bonus and cann
 });
 
 
-test("creature walkthrough rolls independently, skips Drakkenheim, and explicitly completes without releasing claims", async () => {
+test("creature walkthrough rolls independently, checks Drakkenheim, and explicitly completes without releasing claims", async () => {
   globalThis.foundry = { utils: { deepClone: structuredClone, randomID: () => "walkthrough" } };
   globalThis.canvas = { scene: { id: "test" } };
   globalThis.game = { user: { id: "gm", isGM: true }, users: { get: id => ({ id }) }, settings: { get: () => false } };
@@ -91,7 +93,7 @@ test("creature walkthrough rolls independently, skips Drakkenheim, and explicitl
     components: [{ id: "part-" + index, matched: true, ...material, quantity: 3 }] }));
   const session = await service.start({ creatureContexts: creatures, harvestActorsByUser: { player: [actor.uuid, "Actor.other"] } });
   const args = { sessionId: session.id, userId: "player", actorUuid: actor.uuid };
-  assert.equal(service.getParticipant(session.id, actor.uuid, "Token.2").total, null);
+  assert.equal(service.getParticipant(session.id, actor.uuid, "Token.2"), null);
   assert.throws(() => service.advance({ ...args, creatureTokenUuid: "Token.0", action: "next" }), /Resolve/);
   await service.recordAttempt({ ...args, creatureTokenUuid: "Token.0", skillId: "sur", total: 15 });
   await service.claim({ ...args, creatureTokenUuid: "Token.0", materialId: "m", componentId: "part-0" });
@@ -119,6 +121,7 @@ test("creature walkthrough rolls independently, skips Drakkenheim, and explicitl
   assert.equal(session.results.length, 1);
 
   const contested = await service.start({ creatureContexts: [creatures[2]], harvestActorsByUser: { player: [actor.uuid, "Actor.other"] } });
+  for (const actorUuid of [actor.uuid, "Actor.other"]) await service.recordAttempt({sessionId: contested.id, userId: "player", actorUuid, creatureTokenUuid: "Token.2", skillId: "sur", total: 15});
   const claims = await Promise.allSettled([actor.uuid, "Actor.other"].map(actorUuid => service.claim({
     sessionId: contested.id, userId: "player", actorUuid, creatureTokenUuid: "Token.2", materialId: "m", componentId: "part-2"
   })));
@@ -132,7 +135,7 @@ test("creature walkthrough rolls independently, skips Drakkenheim, and explicitl
   const bonusArgs = { ...args, sessionId: bonus.id, creatureTokenUuid: "Token.bonus" };
   await service.recordAttempt({ ...bonusArgs, skillId: "sur", total: 20, naturalD20: 20 });
   await service.claim({ ...bonusArgs, materialId: "m", componentId: "part-0" });
-  assert.equal(service.getParticipant(bonus.id, actor.uuid, "Token.bonus").claimsRemaining, 1);
+  assert.equal(service.getParticipant(bonus.id, actor.uuid, "Token.bonus").claimsRemaining, 0);
   service.advance({ ...bonusArgs, action: "next" });
   assert.equal(service.getParticipant(bonus.id, actor.uuid, "Token.bonus").claimsRemaining, 0);
   assert.equal(bonus.results.length, 1);

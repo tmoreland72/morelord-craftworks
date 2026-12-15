@@ -35,7 +35,7 @@ The Recipes browser reads ingredient tags from one shared material-catalog snaps
 
 - Foundry Virtual Tabletop v14
 - D&D5e 5.3+
-- Morelord Core 0.10.0 or later for the Morelord Tools scene control, shared UI components, Morelord Gaming account access, premium entitlements, and coin conversion. Core 0.9.1 does not include `api.currency`. Update Core before Craftworks. dnd5e 5.3 or later remains the supported game system.
+- Morelord Core 0.11.0 or later for the Morelord Tools scene control, shared UI components, Morelord Gaming account access, premium entitlements, and coin conversion. Core 0.9.1 does not include `api.currency`. Update Core before Craftworks. dnd5e 5.3 or later remains the supported game system.
 - `socketlib` for multiplayer acquisition sessions
 
 Foundry v13 compatibility is intentionally out of scope.
@@ -561,7 +561,7 @@ Morelord Game Master can reuse the Delerium Search service with chat-card reques
 
 ## Release dependency
 
-This release requires Morelord Core 0.4.0 or newer for the shared UI and service updates. Optional integrations remain optional.
+This release requires Morelord Core 0.11.0 or newer for the shared UI and service updates. Optional integrations remain optional.
 
 
 ## Grouped chat roll requests
@@ -576,7 +576,7 @@ After every selected character rolls or declines, Craftworks posts a new GM-only
 
 Completed searches saved before this fix are recovered by their coordinating GM on reload: missing completion cards are posted from the saved results, without rerolling or awarding items. Search summaries use Foundry 14’s `gm` message mode; the older `gmroll` value is a legacy roll-mode name and is not a valid message-mode name.
 
-This release requires Morelord Core 0.4.0 or newer for shared roll requests, outcome scheduling, and consistent UI.
+This release requires Morelord Core 0.11.0 or newer for shared roll requests, outcome scheduling, and consistent UI.
 
 Per-version release history lives in `release-notes/` and is excluded from release packages. The packaged `CHANGELOG.md` is the cumulative user-facing history. Foundry links to the GitHub Releases page through the manifest `changelog` URL. Use the module-local `/tmp/` directory for working files; it is ignored by Git and excluded from release packages.
 

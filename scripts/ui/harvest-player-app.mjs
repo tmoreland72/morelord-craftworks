@@ -241,6 +241,7 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
 
           return {
             ...component,
+            quantity: state?.choices?.find(choice => choice.componentId === component.id || (!choice.componentId && choice.materialId === component.materialId))?.quantity ?? component.quantity ?? 1,
             itemUuid: material?.uuid ?? null,
             componentName: component.componentName ?? component.name,
             category:
@@ -499,7 +500,7 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
       }));
     this.element.querySelector("[data-action='cancel-claims']")?.addEventListener("click", () => this.#releaseClaims({ close: true }));
     this.element.querySelector("[data-action='reset-claims']")?.addEventListener("click", () => this.#releaseClaims({ reset: true }));
-    for (const action of ["next", "skip", "done"]) {
+    for (const action of ["next", "skip", "done", "pass"]) {
       this.element.querySelector(`[data-action='${action}-creature']`)
         ?.addEventListener("click", () => this.#advance(action));
     }
