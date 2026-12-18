@@ -252,7 +252,7 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
             neededForCrafting: recipeUsage.recipeCount > 0,
             ...recipeUsage,
             claimable:
-              state?.status === "awaiting-claim"
+              (state?.status === "awaiting-claim" || (creature.harvestMode === "drakkenheim" && state?.status === "claimed"))
               && inChoices
               && !globalClaim,
             claimed:
@@ -281,6 +281,7 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
         isCollapsed: this.collapsedCreatures.has(creature.tokenUuid),
         requiresSkillCheck: Boolean(
           actor
+          && creature.harvestMode !== "drakkenheim"
           && !priorHarvest
           && !state?.status
         ),
@@ -294,8 +295,8 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
     const sessionCheck = this.session.rollMode === "session" && !this.session.skipSkillChecks;
     const sessionDC = getHarvestSessionDC(this.session);
     const recordedRoll = this.session.harvestRolls?.[this.actorUuid];
-    const awaitingSessionCheck = sessionCheck && !recordedRoll && !completed && creatures.some(creature => creature.requiresSkillCheck);
-    const sessionCheckFailed = sessionCheck && recordedRoll && recordedRoll.total < sessionDC && !completed;
+    const awaitingSessionCheck = sessionCheck && !recordedRoll && !completed && currentCreature?.requiresSkillCheck;
+    const sessionCheckFailed = sessionCheck && !creatures.some(creature => creature.harvestMode === "drakkenheim") && recordedRoll && recordedRoll.total < sessionDC && !completed;
     const availableSkillCheckCount = awaitingSessionCheck || (!sessionCheck && !completed && currentCreature?.requiresSkillCheck) ? 1 : 0;
 
     const skillOptions =
@@ -335,9 +336,8 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
       creatureNumber: currentIndex + 1,
       isLastCreature: currentIndex >= creatures.length - 1,
       completed,
-      canAdvance: !this.rolling && !this.navigating && Boolean(currentCreature?.state?.status)
-        && currentCreature?.state?.status !== "pending"
-        && (currentCreature?.state?.status !== "awaiting-claim" || currentCreature.state.claimsMade > 0 || !currentCreature.displayComponents.some(component => component.claimable)),
+      canGoPrevious: !this.rolling && !this.navigating && currentIndex > 0,
+      canGoNext: !this.rolling && !this.navigating && currentIndex < creatures.length - 1,
       claimedItems: (this.session.results ?? [])
         .filter(result => result.actorUuid === this.actorUuid)
         .map(result => {
@@ -500,7 +500,11 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
       }));
     this.element.querySelector("[data-action='cancel-claims']")?.addEventListener("click", () => this.#releaseClaims({ close: true }));
     this.element.querySelector("[data-action='reset-claims']")?.addEventListener("click", () => this.#releaseClaims({ reset: true }));
-    for (const action of ["next", "skip", "done", "pass"]) {
+    const index = this.session.participantProgress?.[this.actorUuid] ?? 0;
+    for (const [action, boundary, reason] of [["previous", index <= 0, "First creature"], ["next", index >= this.session.creatures.length - 1, "Last creature"]]) {
+      setDisabled(this.element.querySelector(`[data-action='${action}-creature']`), this.rolling ? "Harvest check in progress" : this.navigating ? "Changing creature" : boundary ? reason : "");
+    }
+    for (const action of ["next", "previous", "skip", "done"]) {
       this.element.querySelector(`[data-action='${action}-creature']`)
         ?.addEventListener("click", () => this.#advance(action));
     }
@@ -516,7 +520,7 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
         sessionId: this.session.id, userId: this.participantUserId, actorUuid: this.actorUuid,
         creatureTokenUuid: this.session.creatures[index]?.tokenUuid, action
       });
-      if (action !== "next" && result?.completed) await this.close();
+      if (["skip", "done"].includes(action) && result?.completed) await this.close();
     } catch (error) { ui.notifications.error(error.message); }
     finally { this.navigating = false; if (this.rendered) await this.render(); }
   }
@@ -717,13 +721,19 @@ export class HarvestPlayerApp extends ScrollPreservingApplicationMixin(
     const button = event.currentTarget;
     button.disabled = true;
 
-    try { await this.#sendToGm("harvest.claim", {
+    try {
+      const creature = this.session.creatures.find(entry => entry.tokenUuid === button.dataset.creature);
+      const previous = creature?.harvestMode === "drakkenheim" ? this.session.results.find(result => result.actorUuid === this.actorUuid
+        && (this.session.harvestAllCreatures ? result.creatureTokenUuid === creature.tokenUuid : this.session.creatures.find(entry => entry.tokenUuid === result.creatureTokenUuid)?.harvestMode === "drakkenheim")) : null;
+      if (previous && !await MorelordCore.ui.confirm({title: "Replace Claimed Component", content: "Replace your currently claimed component with this component?", yesLabel: "Replace", noLabel: "Keep Current"})) return;
+      await this.#sendToGm("harvest.claim", {
       sessionId: this.session.id,
       creatureTokenUuid: button.dataset.creature,
       userId: this.participantUserId,
       actorUuid: this.actorUuid,
       materialId: button.dataset.material,
-      componentId: button.dataset.component || null
+      componentId: button.dataset.component || null,
+      replaceResultId: previous?.id ?? null
     }); } catch (error) { ui.notifications.error(error.message); }
     finally { if (this.rendered) await this.render(); }
   }

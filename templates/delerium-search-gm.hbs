@@ -1,7 +1,7 @@
 <section class="ml-app ml-app-shell ml-craftworks app-shell">
-  <header class="ml-hero"><i class="fa-solid fa-hammer ml-hero__icon"></i><div class="ml-hero__body"><h1>Delerium Search</h1><p>A deliberate search takes 1 hour per ¼-mile hex.</p></div><div class="ml-actions"><button type="button" data-action="open-module-documentation"><i class="fa-solid fa-book-open"></i> Documentation</button></div></header>
+  <header class="ml-hero"><i class="fa-solid fa-hammer ml-hero__icon"></i><div class="ml-hero__body"><h1>Delerium Search</h1><p>Each character searches for 1 hour.</p></div><div class="ml-actions"><button type="button" data-action="open-module-documentation"><i class="fa-solid fa-book-open"></i> Documentation</button></div></header>
   {{#if session}}
-    <div class="ml-surface ml-section ml-craftworks-panel ml-stack" data-gap="3"><div class="ml-section-heading"><div><h2>{{session.zone.name}}</h2><p>{{session.sceneName}} • DC {{session.zone.dc}} • 1 hour • ¼ mile</p></div></div></div>
+    <div class="ml-surface ml-section ml-craftworks-panel ml-stack" data-gap="3"><div class="ml-section-heading"><div><h2>{{session.zone.name}}</h2><p>{{session.sceneName}} • DC {{session.zone.dc}} • 1 hour per character</p></div></div></div>
     <div class="ml-surface ml-section ml-craftworks-panel ml-stack" data-gap="3">
       <div class="ml-section-heading"><div><h2>Player Progress</h2><p>Review each character’s participation and resolved checks.</p></div></div>
       {{#each progress}}
@@ -34,7 +34,7 @@
     </div>
     <footer class="ml-form-footer ml-page-footer ml-actions"><button type="button" data-action="finalize"><i class="fa-solid fa-flag-checkered"></i> Finalize Search</button></footer>
   {{else}}
-    <div class="ml-surface ml-section ml-craftworks-panel ml-stack" data-gap="3"><div class="ml-section-heading"><div><h2>{{sceneName}}</h2><p>Configure this opportunity for the current scene.</p></div></div><label>Search Area<select name="zone">{{#each zones}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}} — DC {{dc}}</option>{{/each}}</select></label><p class="notes">Each selected character rolls Arcana, Investigation, or Survival. Meeting the DC earns 1 success; beating it by 5+ or rolling a natural 20 earns 2.</p><section class="ml-surface ml-section ml-stack" data-gap="3">
+    <div class="ml-surface ml-section ml-craftworks-panel ml-stack" data-gap="3"><div class="ml-section-heading"><div><h2>{{sceneName}}</h2><p>Configure this opportunity for the current scene.</p></div></div><label>Search Area<select name="zone">{{#each zones}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{name}} — DC {{dc}}</option>{{/each}}</select></label><label class="ml-check"><input type="checkbox" name="nearCraterEdge" {{#if nearCraterEdge}}checked{{/if}}><span>Within ¼ mile of the Crater’s Edge</span></label><p class="notes">Each selected character rolls Arcana, Investigation, or Survival. Meeting the DC earns 1 success; beating it by 5+ earns 2.</p><section class="ml-surface ml-section ml-stack" data-gap="3">
         <div class="ml-section-heading"><div><h2>Player Characters</h2><p>Choose which characters participate in this search.</p></div></div>
         <div class="ml-actor-choice-grid">
           {{#each characters}}
@@ -50,6 +50,6 @@
             <p class="ml-text ml-craftworks-warning" data-tone="warning">No player character Actors are defined.</p>
           {{/each}}
         </div>
-      </section><footer class="ml-form-footer ml-page-footer ml-actions"><button type="button" data-action="save-defaults" title="Save this area and selected characters for future searches"><i class="fa-solid fa-floppy-disk"></i> Save as Default</button><button type="button" data-action="start"><i class="fa-solid fa-gem"></i> Start Delerium Search</button></footer></div>
+      </section><footer class="ml-form-footer ml-page-footer ml-actions"><button type="button" data-action="save-defaults" title="Save this area, location option, and selected characters for future searches"><i class="fa-solid fa-floppy-disk"></i> Save as Default</button><button type="button" data-action="start"><i class="fa-solid fa-gem"></i> Start Delerium Search</button></footer></div>
   {{/if}}
 </section>

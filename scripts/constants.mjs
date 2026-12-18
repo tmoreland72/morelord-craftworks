@@ -26,8 +26,4 @@ export const GATHER_SKILLS_DND5E = Object.freeze([
   { id: "nat", label: "Nature" }
 ]);
 
-export const DELERIUM_SEARCH_SKILLS_DND5E = Object.freeze([
-  { id: "arc", label: "Arcana" },
-  { id: "inv", label: "Investigation" },
-  { id: "sur", label: "Survival" }
-]);
+export { DELERIUM_SEARCH_SKILLS as DELERIUM_SEARCH_SKILLS_DND5E } from "../../morelord-core/scripts/services/delerium-search-rules.js";

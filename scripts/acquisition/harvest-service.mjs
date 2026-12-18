@@ -146,6 +146,7 @@ export class HarvestService {
       const matches = await DrakkenheimMaterialMatchService.matchHarvestComponents(monsterActor, harvestData);
 
       context.harvestMode = "drakkenheim";
+      context.dc = null;
       context.harvestRarity = harvestData.rarity ?? null;
       context.profileId = "monsters-of-drakkenheim-exact";
       context.specialItems =
@@ -263,7 +264,7 @@ export class HarvestService {
             };
             continue;
           }
-          if (!session.skipSkillChecks) continue;
+          if (!session.skipSkillChecks && creature.harvestMode !== "drakkenheim") continue;
           await this.recordAttempt({ sessionId: session.id, userId, actorUuid, creatureTokenUuid: creature.tokenUuid });
         }
       }
@@ -556,7 +557,7 @@ export class HarvestService {
     const key = harvestParticipantKey(actorUuid, creature.tokenUuid);
     if (session.participants[key]?.status) throw new Error("This player has already attempted to harvest this creature.");
 
-    if (session.skipSkillChecks === true) {
+    if (session.skipSkillChecks === true || creature.harvestMode === "drakkenheim") {
       const state = this.#buildSuccessfulState({ creature, userId, actorUuid, skillId: null, total: null });
       session.participants[key] = state;
       if (state.status === "no-results") {
@@ -650,30 +651,16 @@ export class HarvestService {
     if (!session || session.status !== "open") throw new Error("This harvest session is no longer open.");
     const actors = session.harvestActorsByUser?.[userId] ?? [];
     if (!(Array.isArray(actors) ? actors : [actors]).includes(actorUuid)) throw new Error("This character is not part of the Harvest session.");
-    if (!["next", "skip", "done", "pass"].includes(action)) throw new Error("Invalid Harvest action.");
+    if (!["next", "previous", "skip", "done"].includes(action)) throw new Error("Invalid Harvest action.");
     if ((session.completedParticipantIds ?? []).includes(actorUuid)) return session;
     session.participantProgress ??= {};
     const index = session.participantProgress[actorUuid] ?? 0;
     if (session.creatures[index]?.tokenUuid !== creatureTokenUuid) throw new Error("This Harvest page has already changed. Reopen the window.");
-    if (action === 'pass') {
-      if (index >= session.creatures.length - 1) throw Error('Use Done on the last creature.');
-      const key = harvestParticipantKey(actorUuid, creatureTokenUuid);
-      const state = session.participants[key];
-      if (!state || state.status === 'awaiting-claim') session.participants[key] = {...state, userId, actorUuid, creatureTokenUuid, status: state?.claimsMade ? 'claimed' : 'skipped', claimsRemaining: 0};
-      session.participantProgress[actorUuid] = index + 1;
-    } else if (action === "next") {
-      const state = this.getParticipant(sessionId, actorUuid, creatureTokenUuid);
-      if (state?.status === "awaiting-claim" && (state.claimsMade > 0 || !(state.choices ?? []).some(choice => {
-        const componentId = choice.componentId ?? `${creatureTokenUuid}::${choice.materialId}`;
-        return !(state.claimedComponentIds ?? []).includes(componentId)
-          && (session.creatures[index].harvestMode !== "drakkenheim" || !session.results.some(result => result.creatureTokenUuid === creatureTokenUuid && result.componentId === componentId));
-      }))) {
-        state.status = state.claimsMade ? "claimed" : "no-results";
-        state.claimsRemaining = 0;
-      }
-      if (!state || ["pending", "awaiting-claim"].includes(state.status)) throw new Error("Resolve the current creature and claim its components before continuing.");
-      if (index >= session.creatures.length - 1) throw new Error("Use Done on the last creature.");
-      session.participantProgress[actorUuid] = index + 1;
+    if (action === "next" || action === "previous") {
+      const nextIndex = index + (action === "next" ? 1 : -1);
+      if (nextIndex < 0 || nextIndex >= session.creatures.length) throw new Error("No creature in that direction.");
+      // Browsing never consumes an attempt, releases a claim, or completes a creature.
+      session.participantProgress[actorUuid] = nextIndex;
     } else {
       if (action === "done" && index !== session.creatures.length - 1 && !(session.rollMode === "session" && session.harvestRolls?.[actorUuid]?.total < getHarvestSessionDC(session))) throw new Error("Use Skip Remaining to finish early.");
       for (const creature of session.creatures) {
@@ -695,7 +682,8 @@ export class HarvestService {
     userId,
     actorUuid,
     materialId,
-    componentId = null
+    componentId = null,
+    replaceResultId = null
   }) {
     const session = this.sessions.get(sessionId);
     if (!session) throw new Error("Harvest session not found.");
@@ -704,8 +692,16 @@ export class HarvestService {
 
     const key = harvestParticipantKey(actorUuid, creatureTokenUuid);
     const state = session.participants?.[key];
+    const creature = session.creatures.find(entry => entry.tokenUuid === creatureTokenUuid);
+    const isExclusiveComponent = creature?.harvestMode === "drakkenheim";
+    const limitedDrakkenheim = isExclusiveComponent && !session.harvestAllCreatures;
+    const currentClaim = () => isExclusiveComponent ? session.results.find(result => result.actorUuid === actorUuid
+      && (limitedDrakkenheim ? session.creatures.find(entry => entry.tokenUuid === result.creatureTokenUuid)?.harvestMode === "drakkenheim" : result.creatureTokenUuid === creatureTokenUuid)) : null;
+    const previous = currentClaim();
+    if (replaceResultId && (!previous || previous.id !== replaceResultId || previous.awarded)) throw new Error("Your current claim changed. Review it before replacing.");
+    if (previous && !replaceResultId) throw new Error("Confirm replacement of the currently claimed component.");
 
-    if (!state || state.userId !== userId || state.status !== "awaiting-claim") {
+    if (!state || state.userId !== userId || !(isExclusiveComponent ? ["awaiting-claim", "claimed"].includes(state.status) : state.status === "awaiting-claim")) {
       throw new Error(
         "A successful harvest check is required before claiming."
       );
@@ -727,17 +723,6 @@ export class HarvestService {
       choice.componentId
       ?? componentId
       ?? `${creatureTokenUuid}::${choice.materialId}`;
-
-    const creature = session.creatures.find(
-      entry => entry.tokenUuid === creatureTokenUuid
-    );
-    const isExclusiveComponent =
-      creature?.harvestMode === "drakkenheim";
-    const limitedDrakkenheim = isExclusiveComponent && !session.harvestAllCreatures;
-    if (limitedDrakkenheim && session.results.some(result => result.actorUuid === actorUuid
-      && session.creatures.find(entry => entry.tokenUuid === result.creatureTokenUuid)?.harvestMode === 'drakkenheim')) {
-      throw new Error('This character has already chosen a Drakkenheim component this Harvest.');
-    }
 
     if (
       (state.claimedComponentIds ?? [])
@@ -791,12 +776,21 @@ export class HarvestService {
     const user = game.users.get(userId);
 
     // Lookups above may yield to another claim or the character's Done action.
-    if (state.status !== "awaiting-claim" || (session.completedParticipantIds ?? []).includes(actorUuid)
+    if (!(isExclusiveComponent ? ["awaiting-claim", "claimed"].includes(state.status) : state.status === "awaiting-claim") || (session.completedParticipantIds ?? []).includes(actorUuid)
       || (state.claimedComponentIds ?? []).includes(resolvedComponentId)
       || (isExclusiveComponent && session.results.some(result => result.creatureTokenUuid === creatureTokenUuid && result.componentId === resolvedComponentId))
-      || (limitedDrakkenheim && session.results.some(result => result.actorUuid === actorUuid
-        && session.creatures.find(entry => entry.tokenUuid === result.creatureTokenUuid)?.harvestMode === 'drakkenheim'))) {
+      || (currentClaim()?.id ?? null) !== (previous?.id ?? null)) {
       throw new Error("That component is no longer available to this character.");
+    }
+
+    if (previous) {
+      // All lookups and availability checks succeeded. Swap reservations without yielding.
+      session.results = session.results.filter(result => result !== previous);
+      const oldCreature = session.creatures.find(entry => entry.tokenUuid === previous.creatureTokenUuid);
+      const oldKey = harvestParticipantKey(actorUuid, previous.creatureTokenUuid);
+      const reset = this.#buildSuccessfulState({creature: oldCreature, userId, actorUuid, skillId: null, total: null});
+      if (oldKey === key) Object.assign(state, reset);
+      else session.participants[oldKey] = reset;
     }
 
     state.claimedComponentIds = [
@@ -906,13 +900,12 @@ export class HarvestService {
 
     // Reserve the finite component before writing flags, which can yield to another player.
     session.results.push(result);
-    if (limitedDrakkenheim) {
-      for (const other of session.creatures.filter(entry => entry.harvestMode === 'drakkenheim' && entry.tokenUuid !== creatureTokenUuid)) {
-        const otherKey = harvestParticipantKey(actorUuid, other.tokenUuid);
-        const entry = session.participants[otherKey];
-        if (!entry || entry.status === 'awaiting-claim') session.participants[otherKey] = {
-          ...entry, userId, actorUuid, creatureTokenUuid: other.tokenUuid, status: 'skipped', claimsRemaining: 0
-        };
+    if (previous && previous.creatureTokenUuid !== creatureTokenUuid) {
+      const oldToken = await fromUuid(previous.creatureTokenUuid);
+      if (oldToken) {
+        const records = foundry.utils.deepClone(oldToken.getFlag(MODULE_ID, HARVEST_FLAG) ?? {});
+        delete records[actorUuid];
+        await oldToken.setFlag(MODULE_ID, HARVEST_FLAG, records);
       }
     }
 

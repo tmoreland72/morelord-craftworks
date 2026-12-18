@@ -79,7 +79,7 @@ test("GM skip opens all component choices without a roll or nat20 bonus and cann
 });
 
 
-test("creature walkthrough rolls independently, checks Drakkenheim, and explicitly completes without releasing claims", async () => {
+test("creature walkthrough rolls independently, opens Drakkenheim without checks, and explicitly completes without releasing claims", async () => {
   globalThis.foundry = { utils: { deepClone: structuredClone, randomID: () => "walkthrough" } };
   globalThis.canvas = { scene: { id: "test" } };
   globalThis.game = { user: { id: "gm", isGM: true }, users: { get: id => ({ id }) }, settings: { get: () => false } };
@@ -93,8 +93,12 @@ test("creature walkthrough rolls independently, checks Drakkenheim, and explicit
     components: [{ id: "part-" + index, matched: true, ...material, quantity: 3 }] }));
   const session = await service.start({ creatureContexts: creatures, harvestActorsByUser: { player: [actor.uuid, "Actor.other"] } });
   const args = { sessionId: session.id, userId: "player", actorUuid: actor.uuid };
-  assert.equal(service.getParticipant(session.id, actor.uuid, "Token.2"), null);
-  assert.throws(() => service.advance({ ...args, creatureTokenUuid: "Token.0", action: "next" }), /Resolve/);
+  assert.equal(service.getParticipant(session.id, actor.uuid, "Token.2").status, "awaiting-claim");
+  const beforeBrowsing = JSON.stringify(session.participants);
+  service.advance({ ...args, creatureTokenUuid: "Token.0", action: "next" });
+  service.advance({ ...args, creatureTokenUuid: "Token.1", action: "previous" });
+  assert.equal(JSON.stringify(session.participants), beforeBrowsing);
+  assert.throws(() => service.advance({ ...args, creatureTokenUuid: "Token.0", action: "previous" }), /No creature/);
   await service.recordAttempt({ ...args, creatureTokenUuid: "Token.0", skillId: "sur", total: 15 });
   await service.claim({ ...args, creatureTokenUuid: "Token.0", materialId: "m", componentId: "part-0" });
   assert.deepEqual(await service.updatePlayerCompletions(session.id), []);
@@ -121,7 +125,7 @@ test("creature walkthrough rolls independently, checks Drakkenheim, and explicit
   assert.equal(session.results.length, 1);
 
   const contested = await service.start({ creatureContexts: [creatures[2]], harvestActorsByUser: { player: [actor.uuid, "Actor.other"] } });
-  for (const actorUuid of [actor.uuid, "Actor.other"]) await service.recordAttempt({sessionId: contested.id, userId: "player", actorUuid, creatureTokenUuid: "Token.2", skillId: "sur", total: 15});
+  assert.equal(Object.values(contested.participants).every(state => state.total === null), true);
   const claims = await Promise.allSettled([actor.uuid, "Actor.other"].map(actorUuid => service.claim({
     sessionId: contested.id, userId: "player", actorUuid, creatureTokenUuid: "Token.2", materialId: "m", componentId: "part-2"
   })));
@@ -139,4 +143,76 @@ test("creature walkthrough rolls independently, checks Drakkenheim, and explicit
   service.advance({ ...bonusArgs, action: "next" });
   assert.equal(service.getParticipant(bonus.id, actor.uuid, "Token.bonus").claimsRemaining, 0);
   assert.equal(bonus.results.length, 1);
+});
+
+test("Drakkenheim ignores legacy DCs and roll bonuses in mixed sessions while standard checks still apply", async () => {
+  globalThis.foundry = { utils: { deepClone: structuredClone, randomID: () => "mixed" } };
+  globalThis.canvas = { scene: { id: "test" } };
+  globalThis.game = { user: { id: "gm", isGM: true }, settings: { get: () => true } };
+  globalThis.fromUuid = async () => ({ getFlag: () => ({}), setFlag: async () => {} });
+  const material = {materialId: "part", name: "Part"};
+  const sessions = new AcquisitionSessionManager();
+  const service = new HarvestService({sessions, materialRegistry: new Map([["part", material]])});
+  const creatures = [
+    {tokenUuid: "Token.drak", harvestMode: "drakkenheim", dc: 1, components: [{id: "drak", matched: true, ...material}]},
+    {tokenUuid: "Token.standard", harvestMode: "kibbles", dc: 15, components: [{id: "standard", matched: true, ...material}]}
+  ];
+  const session = await service.start({creatureContexts: creatures, harvestActorsByUser: {player: ["Actor.hero"]}, rollMode: "session"});
+  const {getHarvestSessionDC} = await import("../scripts/acquisition/harvest-rules.mjs");
+  assert.equal(getHarvestSessionDC(session), 15);
+  assert.deepEqual(session.harvestRolls, {});
+  const direct = service.getParticipant(session.id, "Actor.hero", "Token.drak");
+  assert.equal(direct.status, "awaiting-claim");
+  assert.equal(direct.total, null);
+  assert.equal(direct.choices[0].quantity, 1);
+  await service.recordBatchAttempt({sessionId: session.id, userId: "player", actorUuid: "Actor.hero", total: 2, naturalD20: 20});
+  assert.equal(service.getParticipant(session.id, "Actor.hero", "Token.standard").status, "failed");
+  assert.equal(service.getParticipant(session.id, "Actor.hero", "Token.drak"), direct);
+  const legacy = sessions.create({type: "harvest", creatures: [creatures[0]], participants: {}, results: [], harvestActorsByUser: {player: ["Actor.hero"]}});
+  const restored = await service.recordAttempt({sessionId: legacy.id, userId: "player", actorUuid: "Actor.hero", creatureTokenUuid: "Token.drak", total: 999, naturalD20: 20});
+  assert.equal(restored.total, null);
+  assert.equal(restored.choices[0].quantity, 1);
+  assert.equal(legacy.harvestRolls, undefined);
+});
+
+test("Drakkenheim confirmed replacement swaps one reservation, preserves unavailable/stale claims, and retains other creatures with Harvest All", async () => {
+  globalThis.foundry = {utils: {deepClone: structuredClone, randomID: () => "replace"}};
+  globalThis.canvas = {scene: {id: "test"}};
+  const actors = new Map(["Actor.hero", "Actor.other"].map(uuid => [uuid, {uuid, name: uuid}]));
+  const records = new Map();
+  globalThis.fromUuid = async uuid => actors.get(uuid) ?? ({getFlag: () => records.get(uuid), setFlag: async (_m, _k, value) => records.set(uuid, value)});
+  globalThis.game = {user: {id: "gm", isGM: true}, users: {get: id => ({id})}, settings: {get: () => true}};
+  const materials = new Map(["a", "b"].map(materialId => [materialId, {materialId, name: materialId}]));
+  const sessions = new AcquisitionSessionManager();
+  const service = new HarvestService({sessions, materialRegistry: materials, materialService: {getRecipient: async actor => actor}});
+  const creatures = ["one", "two"].map(id => ({tokenUuid: "Token." + id, harvestMode: "drakkenheim", dc: 999,
+    components: [...materials.values()].map(material => ({...material, id: id + material.materialId, matched: true}))}));
+  const options = {creatureContexts: creatures, harvestActorsByUser: {gm: ["Actor.hero", "Actor.other"]}};
+  const session = await service.start(options);
+  const args = {sessionId: session.id, userId: "gm", actorUuid: "Actor.hero", creatureTokenUuid: "Token.one", componentId: "onea"};
+  const original = (await service.claim(args)).result;
+  await assert.rejects(service.claim({...args, componentId: "oneb"}), /Confirm replacement/);
+  assert.equal(session.results[0], original);
+  const replacement = (await service.claim({...args, componentId: "oneb", replaceResultId: original.id})).result;
+  assert.equal(session.results.length, 1);
+  assert.equal(replacement.componentId, "oneb");
+  await assert.rejects(service.claim({...args, replaceResultId: original.id}), /current claim changed/);
+  const competing = (await service.claim({...args, actorUuid: "Actor.other"})).result;
+  await assert.rejects(service.claim({...args, replaceResultId: replacement.id}), /already claimed/);
+  assert.equal(session.results.find(result => result.actorUuid === "Actor.hero"), replacement);
+  const moved = (await service.claim({...args, creatureTokenUuid: "Token.two", componentId: "twoa", replaceResultId: replacement.id})).result;
+  assert.equal(session.results.length, 2);
+  assert.equal(service.getParticipant(session.id, "Actor.hero", "Token.one").status, "awaiting-claim");
+  assert.equal(records.get("Token.one")["Actor.hero"], undefined);
+  assert.equal(session.results.find(result => result.actorUuid === "Actor.other"), competing);
+  const outcomes = await Promise.allSettled(["twob", "oneb"].map(componentId => service.claim({...args, creatureTokenUuid: componentId.startsWith("two") ? "Token.two" : "Token.one", componentId, replaceResultId: moved.id})));
+  assert.equal(outcomes.filter(result => result.status === "fulfilled").length, 1);
+  assert.equal(session.results.filter(result => result.actorUuid === "Actor.hero").length, 1);
+  records.clear();
+  const all = await service.start({...options, harvestAllCreatures: true});
+  const first = (await service.claim({...args, sessionId: all.id})).result;
+  await service.claim({...args, sessionId: all.id, creatureTokenUuid: "Token.two", componentId: "twoa"});
+  await service.claim({...args, sessionId: all.id, componentId: "oneb", replaceResultId: first.id});
+  assert.equal(all.results.length, 2);
+  assert.deepEqual(all.results.map(result => result.componentId).sort(), ["oneb", "twoa"]);
 });

@@ -1,5 +1,6 @@
 import {chromium} from 'file:///E:/Code/morelord-gaming-web/node_modules/playwright/index.mjs';
 import {mkdir, mkdtemp, writeFile} from 'node:fs/promises';
+const stamp = new Date().toISOString().slice(0, 10);
 const url = process.env.FOUNDRY_TEST_URL || 'http://127.0.0.1:31400';
 const status = await (await fetch(`${url}/api/status`)).json();
 if (status.world !== 'dev1') throw Error('Dev1 must be loaded. No world switching is permitted.');
@@ -14,7 +15,7 @@ try {
   await page.locator('button[name=join]').click();
   await page.waitForFunction(() => globalThis.game?.ready && globalThis.MorelordCore?.socket?.ready && game.modules.get('morelord-craftworks')?.api?.requestDeleriumSearch, null, {timeout: 60000});
   await page.exposeFunction('saveAcquisitionCapture', async (id, label) => {
-    await page.locator(`#${id}`).screenshot({path: `test/in-game-reports/2026-12-14-acquisition-${label}.png`});
+    await page.locator(`#${id}`).screenshot({path: `test/in-game-reports/${stamp}-acquisition-${label}.png`});
   });
   await page.evaluate(() => {globalThis.captureAcquisition = (app, label) => globalThis.saveAcquisitionCapture(app.id, label);});
   const report = await page.evaluate(async () => {
@@ -24,7 +25,7 @@ try {
     const results = await runChecks([acquisitionWorkflowsCheck]);
     return {world: game.world.id, foundry: game.version, system: game.system.version, results, ok: results.every(row => row.status === 'pass')};
   });
-  await writeFile('test/in-game-reports/2026-12-14-acquisition-workflows.json', JSON.stringify(report, null, 2));
+  await writeFile(`test/in-game-reports/${stamp}-acquisition-workflows.json`, JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report));
   if (!report.ok) process.exitCode = 1;
 } finally { await context.close(); }

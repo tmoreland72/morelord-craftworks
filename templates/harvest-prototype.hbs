@@ -1,7 +1,7 @@
 <div class="ml-app ml-app-shell ml-craftworks-harvest-shell">
   <header class="ml-hero"><i class="fa-solid fa-scalpel ml-hero__icon"></i><div class="ml-hero__body"><h1>Harvesting</h1><p>Select defeated creatures and characters to gather harvestable components.</p></div><div class="ml-actions"><button type="button" data-action="open-module-documentation"><i class="fa-solid fa-book-open"></i> Documentation</button></div></header><div class="ml-stack">
     {{#if session}}
-      <div class="ml-craftworks-harvest-instructions">{{#if session.skipSkillChecks}}Skill checks are skipped. Characters choose components directly.{{else}}Characters work through one creature at a time. {{#if (eq session.rollMode "session")}}One initial check per character against the lowest creature DC unlocks all creatures;{{else}}Each creature requires a separate check;{{/if}} Drakkenheim allows one component choice per character unless Harvest All Creatures is enabled. Skip Remaining or Done marks the character completed.{{/if}}</div>
+      <div class="ml-craftworks-harvest-instructions">{{#if session.skipSkillChecks}}Skill checks are skipped. Characters choose components directly.{{else}}Characters work through one creature at a time. {{#if (eq session.rollMode "session")}}One initial check per character against the lowest non-Drakkenheim creature DC unlocks creatures requiring checks;{{else}}Non-Drakkenheim creatures require a separate check;{{/if}} Drakkenheim requires no check and allows one component choice per character unless Harvest All Creatures is enabled. Skip Remaining or Done marks the character completed.{{/if}}</div>
       <div class="ml-craftworks-harvest-summary"><span><i class="fa-solid fa-skull"></i> {{session.creatures.length}} Creatures</span><span><i class="fa-solid fa-users"></i> Player Progress</span></div>
     {{/if}}
   </div>
@@ -47,7 +47,7 @@
               <h2>{{name}}</h2>
               <div class="ml-craftworks-harvest-creature-meta">
                 <span>{{creatureType}} · CR {{cr}}</span>
-                <span>Harvest DC {{dc}}</span>
+                {{#unless (eq harvestMode "drakkenheim")}}<span>Harvest DC {{dc}}</span>{{/unless}}
                 {{#if harvestRarity}}
                   <span class="ml-craftworks-harvest-rarity">{{harvestRarity}}</span>
                 {{/if}}

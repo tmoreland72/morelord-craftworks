@@ -4,7 +4,7 @@ description: Browse materials and recipes, manage crafting projects, and partici
 slug: morelord-craftworks/player
 product: morelord-craftworks
 audience: player
-version: 0.7.0
+version: 0.8.0
 foundry: 14
 ---
 
@@ -175,9 +175,9 @@ Harvest begins when the GM selects defeated creatures and starts a synchronized 
 1. Wait for the Harvest window to open.
 2. Review the current creature in the larger right panel; your character’s claimed components appear on the left.
 3. For a non-Drakkenheim creature, choose a skill and select **Roll Harvest Check** once for that creature. Drakkenheim creatures open directly to claims.
-4. Claim your components, then select **Next** to replace this creature with the next one.
+4. Use **Previous Creature** and **Next Creature** to browse without consuming attempts or reservations. Claim an available component when ready. The buttons stop at the first and last creature.
 
-Each creature uses its own Harvest DC. A success reveals claimable components; a failure consumes your character's attempt for that creature. Previously attempted or resolved creatures are not rolled again. Reopening the window or retrying delivery reuses the recorded roll. If the GM enables **Skip Skill Checks** before starting, your window opens directly to component choices without a roll. Skipped checks do not grant a natural-20 bonus. The optional natural-20 bonus still allows two component claims on a successful harvest.
+Non-Drakkenheim creatures use their own Harvest DC. Drakkenheim creatures open directly to available component choices without a check or DC. A success reveals claimable components; a failure consumes your character's attempt for that creature. Previously attempted or resolved creatures are not rolled again. Reopening the window or retrying delivery reuses the recorded roll. If the GM enables **Skip Skill Checks** before starting, your window opens directly to component choices without a roll. Skipped checks and Drakkenheim harvesting grant no check-based quantity bonus. For checks, **DC +10 Grants an Extra Item** adds one unit of the selected component when enabled; a natural 20 alone grants no extra item.
 
 The GM chooses the characters included in the Harvest. Each character makes their own checks for non-Drakkenheim creatures; the GM can roll on behalf of offline players. If you control multiple included characters, Craftworks opens an independently titled Harvest window for each one; their checks and claims remain separate.
 
@@ -185,9 +185,9 @@ The GM chooses the characters included in the Harvest. Each character makes thei
 
 ### Claim a component
 
-Select one of the highlighted components after a success. If your natural d20 was 20 and the world setting permits it, you can receive a second claim or select **Next** to forgo it. The creature remains visible after claiming until you select **Next**. Select **Skip Remaining** to finish early, or **Done** on the last creature. Both notify the GM that your character completed harvesting and close the window without discarding your claims.
+Select one of the highlighted components after a success. When **DC +10 Grants an Extra Item** is enabled, beating the applicable harvesting DC by 10 adds one unit to your chosen component. Drakkenheim harvesting grants one component choice without rolling. Use **Previous Creature** and **Next Creature** to browse creatures at any time; browsing preserves checks and claims. Select **Skip Remaining** to finish early, or **Done** on the last creature. Both notify the GM that your character completed harvesting and close the window without discarding your claims.
 
-A claim is a reservation, not an immediate inventory award. Your character’s reservations appear in the left **Claimed Components** panel. Drakkenheim parts cannot be reserved by another character; standard components may be harvested independently. Materials connected to one of your marked recipes may display **Needed for Crafting**. Marked recipe names in Harvest show this component’s inventory quantity / required quantity (for example, **2/4**). Recipe badges show the name and quantity; hover for the full name. Inventory combines the harvesting character’s personal items with their party Group inventories; other characters’ inventories and unawarded claims are excluded. Repeated required ingredients are added together. For alternative recipe paths, the count uses the lowest quantity along a path that uses this component.
+A claim is a reservation, not an immediate inventory award. Your character’s reservations appear in the left **Claimed Components** panel. Drakkenheim parts cannot be reserved by another character; standard components may be harvested independently. To change your Drakkenheim choice before finishing, click **Claim** on another available component. In **Replace Claimed Component**, choose **Replace** to swap your reservation or **Keep Current** to cancel. With **Harvest All Creatures** enabled, only your reservation from that creature is replaced; otherwise your single Drakkenheim reservation can move to another creature. Materials connected to one of your marked recipes may display **Needed for Crafting**. Marked recipe names in Harvest show this component’s inventory quantity / required quantity (for example, **2/4**). Recipe badges show the name and quantity; hover for the full name. Inventory combines the harvesting character’s personal items with their party Group inventories; other characters’ inventories and unawarded claims are excluded. Repeated required ingredients are added together. For alternative recipe paths, the count uses the lowest quantity along a path that uses this component.
 
 The GM must select **Finalize Harvest** before reserved items enter their resolved inventories. If the GM resets or cancels the session, unfinalized claims are discarded.
 
@@ -289,4 +289,4 @@ Ask your GM first about enabled content, recipe knowledge, shared storage, and a
 
 ## Delerium Search
 
-When the GM starts a supported Drakkenheim search, selected connected characters can roll Arcana, Investigation, or Survival. Follow the search window to roll or decline. The GM finalizes the search and awards compendium delerium to a character or party Group using Recipient.
+When the GM starts a supported Drakkenheim search, selected connected characters can roll Arcana, Investigation, or Survival. Each character spends one hour. Outer City is DC 15; Inner City is DC 20. Passing earns one success, or two when the total beats the DC by 5 or more. A natural 20 alone grants no automatic success or bonus. If the GM enables **Within ¼ mile of the Crater’s Edge**, the party gains one automatic extra success in total. Two failed checks still trigger a random encounter. Follow the search window to roll or decline. The GM finalizes the search and awards compendium delerium to a character or party Group using Recipient.

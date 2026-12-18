@@ -3,6 +3,7 @@ import {HarvestService} from '../acquisition/harvest-service.mjs';
 import {GatherService} from '../acquisition/gather-service.mjs';
 import {AcquisitionSessionManager} from '../acquisition/session-manager.mjs';
 import {HarvestPrototypeApp} from '../ui/harvest-app.mjs';
+import {HarvestPlayerApp} from '../ui/harvest-player-app.mjs';
 import {GatherApp} from '../ui/gather-app.mjs';
 
 const tick = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -31,20 +32,29 @@ export const acquisitionWorkflowsCheck = {id: 'craftworks.harvest-gather-and-sea
     await game.settings.set('morelord-craftworks', 'harvestNat20DoubleClaim', true);
     for (const [total, naturalD20, quantity] of [[9, 9, 0], [19, 20, 1], [20, 10, 2]]) {
       for (const token of tokens) await token.unsetFlag('morelord-craftworks', 'harvestAttempts');
-      const session = await harvest.start({creatureContexts: creatures, harvestActorsByUser: participants});
-      assert(!Object.keys(session.participants).length, 'Drakkenheim must require a check.');
+      const session = await harvest.start({creatureContexts: creatures.map(creature => ({...creature, harvestMode: 'kibbles'})), harvestActorsByUser: participants});
       const state = await harvest.recordAttempt({...args, sessionId: session.id, creatureTokenUuid: tokens[0].uuid, total, naturalD20});
-      if (!quantity) { assert(state.status === 'failed', 'Below-DC Drakkenheim check must fail.'); continue; }
-      assert(state.claimsAllowed === 1 && state.choices[0].quantity === quantity, 'Bonus must be quantity at DC +10, not another component choice or natural 20.');
-      await harvest.recordAttempt({...args, sessionId: session.id, creatureTokenUuid: tokens[1].uuid, total: 20});
-      const outcomes = await Promise.allSettled(tokens.map(token => harvest.claim({...args, sessionId: session.id, creatureTokenUuid: token.uuid, materialId: 'fixture-part'})));
-      assert(outcomes.filter(row => row.status === 'fulfilled').length === 1, 'Racing Drakkenheim claims must allow only one creature per character.');
-      assert(session.results.length === 1, 'Drakkenheim must retain one component choice.');
+      if (!quantity) { assert(state.status === 'failed', 'Below-DC standard check must fail.'); continue; }
+      assert(state.claimsAllowed === 1 && state.choices[0].quantity === quantity, 'Standard bonus must be quantity at DC +10.');
     }
     for (const token of tokens) await token.unsetFlag('morelord-craftworks', 'harvestAttempts');
-    const overridden = await harvest.start({creatureContexts: creatures, harvestActorsByUser: participants, skipSkillChecks: true, harvestAllCreatures: true});
+    const direct = await harvest.start({creatureContexts: creatures, harvestActorsByUser: participants, rollMode: 'session'});
+    assert(Object.values(direct.participants).every(state => state.status === 'awaiting-claim' && state.total === null && state.choices[0].quantity === 1), 'Drakkenheim must offer components without a check or quantity bonus.');
+    assert(!Object.keys(direct.harvestRolls).length, 'Drakkenheim must not record a harvesting roll.');
+    const playerApp = new HarvestPlayerApp({...api, harvest}, direct, actor.uuid);
+    try {
+      await playerApp.render({force: true});
+      assert(!playerApp.element.querySelector('[data-action="roll-harvest-checks"]'), 'Drakkenheim must not display a Harvest roll button.');
+      assert(!playerApp.element.textContent.includes('Harvest DC'), 'Drakkenheim must not display a Harvest DC.');
+      assert(playerApp.element.textContent.includes('No Harvest check is required'), 'Drakkenheim must show direct component selection.');
+    } finally { await playerApp.close(); }
+
+    const outcomes = await Promise.allSettled(tokens.map(token => harvest.claim({...args, sessionId: direct.id, creatureTokenUuid: token.uuid, materialId: 'fixture-part'})));
+    assert(outcomes.filter(row => row.status === 'fulfilled').length === 1, 'Racing Drakkenheim claims must retain the one-creature limit.');
+    for (const token of tokens) await token.unsetFlag('morelord-craftworks', 'harvestAttempts');
+    const overridden = await harvest.start({creatureContexts: creatures, harvestActorsByUser: participants, harvestAllCreatures: true});
     for (const token of tokens) await harvest.claim({...args, sessionId: overridden.id, creatureTokenUuid: token.uuid, materialId: 'fixture-part'});
-    assert(overridden.results.length === 2 && overridden.results.every(row => row.quantity === 1), 'Override permits all creatures; skipped checks grant no bonus.');
+    assert(overridden.results.length === 2 && overridden.results.every(row => row.quantity === 1), 'Override permits all creatures without a check.');
 
     const gather = new GatherService({sessions, materialRegistry: {get: id => id === 'common-poisonous-reagent' ? {materialId: id, name: id} : null}});
     const quantities = [];

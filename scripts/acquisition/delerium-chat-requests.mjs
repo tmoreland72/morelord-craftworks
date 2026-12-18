@@ -200,9 +200,9 @@ export function initializeDeleriumChatRequests(api) {
       }
     }).render({force: true});
   }
-  return async (zoneId, actorUuids) => {
+  return async (zoneId, actorUuids, options = {}) => {
     if (!game.user.isGM) throw new Error("Only a GM can request Delerium Search.");
-    const session = api.deleriumSearch.start(zoneId);
+    const session = api.deleriumSearch.start(zoneId, options);
     session.selectedCharacterUuids = [...new Set(actorUuids)];
     session.messageMode = "public";
     const record = await ChatMessage.create({ content: summary(session), whisper: game.users.filter(user => user.isGM).map(user => user.id), flags: { [ID]: { chatSearch: foundry.utils.deepClone(session) } } }, { messageMode: "gm" });

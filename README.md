@@ -25,7 +25,7 @@ that world.
 
 ## User documentation
 
-See the [GM manual](docs/gm-manual.md) and [player manual](docs/player-manual.md) for current workflows. Potion and scroll drafts support individual removal and additions through the full filtered catalog picker. Availability counts follow category and school selections. Scroll quantities can be entered by spell level or rarity. The Magic Item Generator draws an item by category and rarity, with Add Item and Remove controls. Harvesting walks each character through one creature at a time, with personal claims on the left and the current creature on the right. Non-Drakkenheim creatures use individual skill checks; Drakkenheim opens directly to claims. The GM can optionally skip all checks. Next advances; Skip Remaining or Done marks the character completed for the GM while retaining claims. Delerium Search awards Monsters of Drakkenheim compendium items through the Recipient selector. Page sections use the bordered, shaded Morelord Core surfaces used by Downtime. Gathering, Harvest, and Delerium Search use the same Core Player Characters section format, with round portraits and highlighted selections.
+See the [GM manual](docs/gm-manual.md) and [player manual](docs/player-manual.md) for current workflows. Potion and scroll drafts support individual removal and additions through the full filtered catalog picker. Availability counts follow category and school selections. Scroll quantities can be entered by spell level or rarity. The Magic Item Generator draws an item by category and rarity, with Add Item and Remove controls. Harvesting walks each character through one creature at a time, with personal claims on the left and the current creature on the right. Non-Drakkenheim creatures use individual skill checks; Drakkenheim opens directly to claims. The GM can optionally skip all checks. Previous Creature and Next Creature browse without consuming attempts or claims. Drakkenheim reservations can be replaced after confirmation; Skip Remaining or Done marks the character completed for the GM while retaining claims. Delerium Search awards Monsters of Drakkenheim compendium items through the Recipient selector. Page sections use the bordered, shaded Morelord Core surfaces used by Downtime. Gathering, Harvest, and Delerium Search use the same Core Player Characters section format, with round portraits and highlighted selections.
 
 Encounter Loot lists defeated creatures in full-width selection rows with a checkbox, portrait, name, and CR, following Harvest's list layout without a Harvest DC.
 
@@ -35,7 +35,7 @@ The Recipes browser reads ingredient tags from one shared material-catalog snaps
 
 - Foundry Virtual Tabletop v14
 - D&D5e 5.3+
-- Morelord Core 0.11.0 or later for the Morelord Tools scene control, shared UI components, Morelord Gaming account access, premium entitlements, and coin conversion. Core 0.9.1 does not include `api.currency`. Update Core before Craftworks. dnd5e 5.3 or later remains the supported game system.
+- Morelord Core 0.13.0 or later for the Morelord Tools scene control, shared UI components, Morelord Gaming account access, premium entitlements, and coin conversion. Core 0.9.1 does not include `api.currency`. Update Core before Craftworks. dnd5e 5.3 or later remains the supported game system.
 - `socketlib` for multiplayer acquisition sessions
 
 Foundry v13 compatibility is intentionally out of scope.
@@ -561,7 +561,7 @@ Morelord Game Master can reuse the Delerium Search service with chat-card reques
 
 ## Release dependency
 
-This release requires Morelord Core 0.11.0 or newer for the shared UI and service updates. Optional integrations remain optional.
+This release requires Morelord Core 0.13.0 or newer for the shared UI and service updates. Optional integrations remain optional.
 
 
 ## Grouped chat roll requests
@@ -576,7 +576,7 @@ After every selected character rolls or declines, Craftworks posts a new GM-only
 
 Completed searches saved before this fix are recovered by their coordinating GM on reload: missing completion cards are posted from the saved results, without rerolling or awarding items. Search summaries use Foundry 14’s `gm` message mode; the older `gmroll` value is a legacy roll-mode name and is not a valid message-mode name.
 
-This release requires Morelord Core 0.11.0 or newer for shared roll requests, outcome scheduling, and consistent UI.
+This release requires Morelord Core 0.13.0 or newer for shared roll requests, outcome scheduling, and consistent UI.
 
 Per-version release history lives in `release-notes/` and is excluded from release packages. The packaged `CHANGELOG.md` is the cumulative user-facing history. Foundry links to the GitHub Releases page through the manifest `changelog` URL. Use the module-local `/tmp/` directory for working files; it is ignored by Git and excluded from release packages.
 
@@ -585,10 +585,10 @@ Per-version release history lives in `release-notes/` and is excluded from relea
 In the GM Harvest preflight, **Skill Checks** offers two mutually exclusive checkboxes, both unchecked by default:
 
 - **Skip Skill Checks**: characters choose components without rolling. No natural-20 bonus is granted.
-- **One Check for All Creatures**: each character rolls once for the session. The check happens before creature navigation and uses the lowest Harvest DC among the selected creatures. Success unlocks components across all creatures; failure shows **Failed to recover any components** with only **Done** available; the optional natural-20 bonus still applies. The recorded roll survives retries and reopened windows.
+- **One Check for All Creatures**: each character rolls once for the session. The check uses the lowest Harvest DC among non-Drakkenheim creatures in the selected creatures. Success unlocks components on creatures requiring checks; failure does not block direct Drakkenheim choices. **DC +10 Grants an Extra Item** adds one unit of the chosen standard component when enabled. The recorded roll survives retries and reopened windows.
 - Leave both unchecked to require a separate check for each non-Drakkenheim creature. Selecting either option clears the other.
 
-Drakkenheim creatures require no separate creature check; the single session check covers all creatures when **One Check for All Creatures** is selected. Characters still use Next, Skip Remaining, and Done to navigate and finish; claims are awarded only when the GM selects Finalize Harvest. Offline characters can be handled through Roll as GM. These choices apply to the Harvest being started and do not change an active session.
+Drakkenheim creatures require no creature or session check. Characters use Previous Creature and Next Creature to browse without consuming attempts or claims, and Skip Remaining or Done to finish; claims are awarded only when the GM selects Finalize Harvest. Offline characters can be handled through Roll as GM. These choices apply to the Harvest being started and do not change an active session.
 
 ## Craft plan and Gathering features
 
@@ -600,3 +600,5 @@ Version 0.5.9 adds plan-wide material totals, Marketplace shortage wishes, neede
 `isRecipeKnownToCharacter(recipe, actor, toolInspector)` reads actual global, private research, and enabled tool-proficiency knowledge independently of the viewing GM. `isRecipeKnownToActor` retains the existing GM inspection bypass. Recipes uses character knowledge for its badge and Known/Unknown filters; its visibility button continues to edit global visibility.
 
 `api.downtimeIntegration.isRecipeResearchAvailable()` checks Discover Recipes Through Research. `getUnknownRecipes(actorUuid)` returns allowed unknown recipe IDs/names for an owned character. GM-only `researchOneRecipe(actorUuid, projectId)` awards one random unknown recipe, stores it in the existing character research flags, and saves an idempotent project receipt. Retrying the same project returns the saved result. It does not reveal the recipe globally or spend materials. Downtime owns the one-hour time charge.
+
+Delerium Search uses Core’s shared zone, skill, scoring, and location definitions. `api.requestDeleriumSearch("inner", [actor.uuid], {nearCraterEdge: true})` requests a one-hour search with one automatic party success. The optional third argument defaults to no location bonus. Reopening a saved search preserves its stored bonus.

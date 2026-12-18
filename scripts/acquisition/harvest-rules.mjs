@@ -15,6 +15,6 @@ export function getHarvestChoiceCount() {
 }
 
 export function getHarvestSessionDC(session) {
-  const dcs = (session.creatures ?? []).map(creature => creature.dc).filter(dc => dc != null && Number.isFinite(Number(dc))).map(Number);
+  const dcs = (session.creatures ?? []).filter(creature => creature.harvestMode !== "drakkenheim").map(creature => creature.dc).filter(dc => dc != null && Number.isFinite(Number(dc))).map(Number);
   return dcs.length ? Math.min(...dcs) : 0;
 }

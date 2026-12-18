@@ -4,7 +4,7 @@ description: Install, configure, and operate Morelord Craftworks acquisition, cr
 slug: morelord-craftworks/gm
 product: morelord-craftworks
 audience: game-master
-version: 0.7.0
+version: 0.8.0
 foundry: 14
 ---
 
@@ -356,13 +356,13 @@ At least one defeated NPC and one player character must be selected. Each select
 
 ### Monitor checks and claims
 
-Each character works through one creature at a time. Every creature, including Drakkenheim creatures, requires a successful **Roll Harvest Check** unless **Skip Skill Checks** is enabled. Failure consumes the attempt. A natural 20 does not grant a quantity bonus by itself. When **DC +10 Grants an Extra Item** is enabled (default), meeting or exceeding the applicable DC by 10 adds one unit of the chosen item; this is one component choice, not two different choices.
+Each character works through one creature at a time. Non-Drakkenheim creatures require a successful **Roll Harvest Check** unless **Skip Skill Checks** is enabled. Drakkenheim creatures require no harvesting check or DC and grant no check-based quantity bonus. Failure consumes the attempt. A natural 20 does not grant a quantity bonus by itself. When **DC +10 Grants an Extra Item** is enabled (default), meeting or exceeding the applicable DC by 10 adds one unit of the chosen item; this is one component choice, not two different choices.
 
-**Harvest Overrides** contains three remembered on/off options, all initially off. **Skip Skill Checks** exposes choices without rolling and grants no extra item; it disables **One Check for All Creatures**. **One Check for All Creatures** uses one check per character against the lowest selected creature DC and disables **Skip Skill Checks**. Uncheck the selected option to enable the other. **Harvest All Creatures** overrides the Drakkenheim limit of one component choice from one creature per character per session; it allows each character to harvest every selected creature. These choices become the defaults for the next Harvest and are shared world settings for GMs. Existing attempt records are preserved. Reopening restores recorded rolls and claims rather than rerolling.
+**Harvest Overrides** contains three remembered on/off options, all initially off. **Skip Skill Checks** exposes choices without rolling and grants no extra item; it disables **One Check for All Creatures**. **One Check for All Creatures** uses one check per character against the lowest selected non-Drakkenheim creature DC and disables **Skip Skill Checks**. Uncheck the selected option to enable the other. **Harvest All Creatures** overrides the Drakkenheim limit of one component choice from one creature per character per session; it allows each character to harvest every selected creature. These choices become the defaults for the next Harvest and are shared world settings for GMs. Existing attempt records are preserved. Reopening restores recorded rolls and claims rather than rerolling.
 
-A claim reserves a component but does not add it to inventory. Open Harvest windows synchronize reservations and claimants. Drakkenheim parts are exclusive; standard components can be harvested independently by each character.
+A claim reserves a component but does not add it to inventory. Open Harvest windows synchronize reservations and claimants. Drakkenheim parts are exclusive; standard components can be harvested independently by each character. Until you finish harvesting, click **Claim** on another available Drakkenheim component to open **Replace Claimed Component**. Choose **Replace** to swap the reservation or **Keep Current** to retain it. With **Harvest All Creatures** enabled, replacement affects only that creature; otherwise it replaces your single Drakkenheim reservation across the session. A component reserved by someone else cannot replace yours.
 
-**Skip Creature** passes over the current creature without taking a remaining claim. **Next** replaces the current creature after its check and available claims are resolved. **Skip Remaining** ends the character’s remaining opportunities; on the last creature, **Done** is the only navigation button and can also finish without taking a remaining claim. Both finish actions mark that character **Harvesting Completed** in the GM’s progress view and close their window. Existing claims remain reserved for **Finalize Harvest**. Reopening a completed character shows their claim ledger without further checks or claims.
+**Previous Creature** and **Next Creature** browse the selected creatures without consuming attempts or releasing reservations. The controls are disabled at the first and last creature respectively. **Skip Creature** has been removed. **Skip Remaining** ends the character’s remaining opportunities; on the last creature, **Done** is the only navigation button and can also finish without taking a remaining claim. Both finish actions mark that character **Harvesting Completed** in the GM’s progress view and close their window. Existing claims remain reserved for **Finalize Harvest**. Reopening a completed character shows their claim ledger without further checks or claims.
 
 ![The GM view tracks every participant's checks, outcomes, and component claims in real time.](/docs-assets/morelord-craftworks/assets/harvest-gm-results.png)
 
@@ -441,7 +441,9 @@ Every generated hoard includes potion and spell-scroll rewards in addition to it
 
 The GM’s **Delerium Search** progress page shows every selected character and their status. Pending characters have **Reopen Window** when a player is connected, or **Roll as GM** when offline. The same page is used by Game Master’s Delerium Search request. **Cancel Search** cancels unresolved work and closes the character windows, preserving earlier chat rolls. **Finalize Search** requires every character to roll or decline; after completion it becomes **Open Search Results**. The private chat record has **Open Search Progress** to recover the page; individual roll and reopen controls live on the page. Native roll cancellation leaves a request pending and retries reuse submitted dice.
 
-Enable the Drakkenheim Content Pack and its installed source module, then open **Delerium Search** under **Acquire**. Choose an area and participating characters. Connected players roll Arcana, Investigation, or Survival; the GM can roll for offline characters. The search takes one hour per quarter-mile hex. Outer City checks are DC 15; Inner City checks are DC 20. A success earns one success, or two when beating the DC by 5 or rolling a natural 20. Two failed character checks trigger a random encounter.
+Enable the Drakkenheim Content Pack and its installed source module, then open **Delerium Search** under **Acquire**. Choose an area and participating characters. Connected players roll Arcana, Investigation, or Survival; the GM can roll for offline characters. Each participating character spends one hour searching. Outer City checks are DC 15; Inner City checks are DC 20. A success earns one success, or two when beating the DC by 5. A natural 20 alone does not grant an automatic success or bonus success. Two failed character checks trigger a random encounter.
+
+**Within ¼ mile of the Crater’s Edge** is initially unchecked. Check it for a search within that distance to add exactly **one automatic success to the party total**. The bonus applies once per search, independently of character rolls, and does not remove failed checks or prevent an encounter at two failures. **Save as Default** remembers this option along with **Search Area** and the selected characters; review it when searching somewhere else. Reopening a search preserves its saved bonus.
 
 Use **Save as Default** to remember the search area and selected characters for future searches.
 
@@ -577,7 +579,7 @@ With the Drakkenheim content pack enabled and access available, Craftworks first
 
 Some creatures also include an **Items:** entry or special handling rule. Craftworks presents it as **Special Harvest Items / Instructions**. This information is intentionally GM-facing and informational: it calls attention to exceptional treasure or procedures outside the ordinary material reservation workflow.
 
-Players work through one creature at a time, reserve available components, and select Next, Skip Remaining, or Done. Drakkenheim creatures require a Harvest check unless Skip Skill Checks is enabled. Claimed components stay reserved until the GM finalizes awards.
+Players work through one creature at a time, reserve available components, and use Previous Creature, Next Creature, Skip Remaining, or Done. Drakkenheim creatures require no Harvest check or DC; characters choose available components directly without check-based quantity bonuses. Claimed components stay reserved until the GM finalizes awards.
 
 ### Graceful fallback
 
@@ -661,3 +663,5 @@ const project = await MorelordDowntime.research.createProject({
 ```
 
 Select a character UUID explicitly when the GM has no assigned character. The existing GM-authoritative allocation workflow completes the Project after one total hour. Its completion integration calls the GM-only `researchOneRecipe(actorUuid, project.id)` and saves the returned `{id, name, img}`. Reusing that Project ID returns its saved discovery, so a completion retry cannot teach a second recipe. This integration changes only the researching character's knowledge; it does not change global visibility or spend ingredients. Omitting `activityType` from the older Downtime research API retains the Drakkenheim component activity and its `componentUuid` requirement.
+
+The **Delerium Search** GM progress window’s title-bar **Close** button dismisses the window without cancelling the search or changing stored rolls and rewards. Reopen the progress record or **Open Search Results** from chat to continue. Updating search actions temporarily disables controls in the content area; title-bar Close remains available.

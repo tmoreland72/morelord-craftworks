@@ -1,12 +1,10 @@
+import { DELERIUM_SEARCH_ZONES, scoreDeleriumSearch, deleriumSearchSetup } from "../../../morelord-core/scripts/services/delerium-search-rules.js";
 import { itemRarity } from "../../../morelord-core/scripts/services/item-rarity.js";
 import { DELERIUM_SEARCH_SKILLS_DND5E } from "../constants.mjs";
 import { AwardChatCardService } from "../core/award-chat-card-service.mjs";
 import { getAllowedPacks, isUuidAllowed } from "../core/allowed-packs.mjs";
 
-const ZONES = Object.freeze({
-  outer: { id: "outer", name: "Outer City", dc: 15 },
-  inner: { id: "inner", name: "Inner City", dc: 20 }
-});
+const ZONES = Object.fromEntries(DELERIUM_SEARCH_ZONES.map(zone => [zone.id, zone]));
 
 const REWARDS = Object.freeze([
   { min: 5, name: "Delerium Shard", formula: "1" },
@@ -35,7 +33,7 @@ export class DeleriumSearchService {
   getZones() { return Object.values(ZONES).map(zone => ({ ...zone })); }
   getSkillOptions() { return DELERIUM_SEARCH_SKILLS_DND5E; }
 
-  start(zoneId) {
+  start(zoneId, options = {}) {
     if (!this.hasAccess) throw new Error("Enable the Drakkenheim Content Pack to search for delerium.");
     const zone = ZONES[zoneId];
     if (!zone) throw new Error("Choose the Outer City or Inner City.");
@@ -43,8 +41,8 @@ export class DeleriumSearchService {
     if (!scene) throw new Error("Delerium searching requires an active scene.");
     return this.sessions.create({
       type: "delerium-search", sceneId: scene.id, sceneName: scene.name,
-      zone: { ...zone }, durationHours: 1, distanceMiles: 0.25,
-      participants: {}, successes: 0, failures: 0, results: []
+      zone: { ...zone }, ...deleriumSearchSetup(options),
+      participants: {}, results: []
     });
   }
 
@@ -54,11 +52,7 @@ export class DeleriumSearchService {
     if (!this.getSkillOptions().some(skill => skill.id === skillId)) throw new Error("Choose Arcana, Investigation, or Survival.");
     const numericTotal = Number(total);
     const rolledNatural20 = Number(naturalD20) === 20;
-    const passed = rolledNatural20
-      || (Number.isFinite(numericTotal) && numericTotal >= session.zone.dc);
-    const successes = passed
-      ? ((rolledNatural20 || numericTotal >= session.zone.dc + 5) ? 2 : 1)
-      : 0;
+    const {passed, successes} = scoreDeleriumSearch(numericTotal, session.zone.dc);
     const state = { userId, actorUuid, skillId, total: numericTotal, naturalD20: rolledNatural20 ? 20 : null, successes, status: passed ? "succeeded" : "failed" };
     session.participants[userId] = state;
     session.successes += successes;

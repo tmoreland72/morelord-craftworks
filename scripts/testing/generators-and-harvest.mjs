@@ -162,7 +162,12 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
         };
         await open(actor);
         assert(app.element.querySelectorAll('[data-creature-token]').length === 1, "Only one creature must be displayed.");
-        assert(app.element.querySelector('[data-action="next-creature"]').disabled, "Next must wait for this creature's check and claims.");
+        assert(!app.element.querySelector('[data-action="next-creature"]').disabled, "Next Creature must allow browsing before a check or claim.");
+        const untouched = JSON.stringify(session.participants);
+        await next(1);
+        app.element.querySelector('[data-action="previous-creature"]').click();
+        await until(() => !app.navigating && session.participantProgress[actor.uuid] === 0, "Previous Creature must return to the first page.");
+        assert(JSON.stringify(session.participants) === untouched, "Browsing must preserve unresolved attempts and claims.");
         assert(!app.element.querySelector('[data-action="done-creature"]'), "Done belongs on the final creature.");
         await capture(app, "harvest-walkthrough-before");
         await roll(actor); await claim(actor);
@@ -175,7 +180,7 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
         assert(rolls === 2 && api.harvest.getParticipant(session.id, actor.uuid, tokens[1].uuid).status === "failed", "The second non-Drakkenheim creature must get its own roll.");
         await next(2);
         assert(!app.element.querySelector('[data-action="roll-harvest-checks"]'), "Drakkenheim must open directly to claims.");
-        assert(!app.element.querySelector('[data-action="next-creature"], [data-action="skip-creature"]'), "The final page must have only Done navigation.");
+        assert(app.element.querySelector('[data-action="next-creature"]').disabled && !app.element.querySelector('[data-action="previous-creature"]').disabled, "The final page must allow returning to earlier creatures.");
         assert(app.element.querySelector('[data-action="claim"]:not(:disabled)'), "Drakkenheim components must be immediately claimable.");
         await capture(app, "harvest-walkthrough-final");
         app.element.querySelector('[data-action="done-creature"]').click();
@@ -217,7 +222,7 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
         const first = api.harvest.getParticipant(session.id, actor.uuid, fresh[0].uuid);
         const second = api.harvest.getParticipant(session.id, actor.uuid, fresh[1].uuid);
         assert(first.total === second.total && second.status === "awaiting-claim", "Passing the lowest DC must unlock all creatures.");
-        assert(api.harvest.getParticipant(session.id, actor.uuid, fresh[2].uuid).total === first.total, "One session check must cover all creatures.");
+        assert(api.harvest.getParticipant(session.id, actor.uuid, fresh[2].uuid).total === null, "Drakkenheim must remain check-free in a mixed session.");
         await app.close(); await open(actor);
         assert(rolls === before + 1 && !app.element.querySelector('[data-action="roll-harvest-checks"]'), "Reopening must reuse the recorded session check.");
         assert(!(session.completedParticipantIds ?? []).includes(actor.uuid), "Session checks must wait for explicit completion.");
@@ -234,13 +239,13 @@ export function generatorAndHarvestChecks({ capture = async () => {} } = {}) {
         failedSelect.value = "nat"; failedSelect.dispatchEvent(new Event("change"));
         app.element.querySelector('[data-action="roll-harvest-checks"]').click();
         await until(() => !app.rolling && app.element.textContent.includes("Failed to recover any components"), "Failed session must show the requested failure message.");
-        assert(!app.element.querySelector('[data-creature-token], [data-action="claim"], [data-action="next-creature"], [data-action="skip-creature"], [data-action="roll-harvest-checks"]'), "Failed sessions must not allow creature navigation or claims.");
-        assert(app.element.querySelectorAll('.window-content button').length === 1 && app.element.querySelector('[data-action="done-creature"]'), "Only Done must be available after failure.");
+        assert(!app.element.querySelector('[data-creature-token], [data-action="claim"], [data-action="roll-harvest-checks"]'), "Failed sessions must not allow claims or rerolls.");
+        assert(app.element.querySelector('[data-action="previous-creature"]') && app.element.querySelector('[data-action="skip-creature"]'), "Failed checks retain navigation and the finish action.");
         await capture(app, "harvest-one-check-failed");
         await app.close(); await open(actor);
         assert(app.element.textContent.includes("Failed to recover any components"), "Reopening must preserve the failed check.");
-        app.element.querySelector('[data-action="done-creature"]').click();
-        await until(() => !app.rendered && session.completedParticipantIds?.includes(actor.uuid), "Failed-session Done must notify the GM.");
+        app.element.querySelector('[data-action="skip-creature"]').click();
+        await until(() => !app.rendered && session.completedParticipantIds?.includes(actor.uuid), "Failed-session completion must notify the GM.");
 
       } finally {
         api.adapter.rollSkill = originalRoll;

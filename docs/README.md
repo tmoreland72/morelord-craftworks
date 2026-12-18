@@ -2,12 +2,12 @@
 title: Morelord Craftworks Documentation
 slug: morelord-craftworks
 product: morelord-craftworks
-version: 0.7.0
+version: 0.8.0
 ---
 
 # Morelord Craftworks Documentation
 
-Requires **Morelord Core 0.11.0 or later** for shared tools and harvesting, gathering, and search windows. Update Core before Craftworks.
+Requires **Morelord Core 0.13.0 or later** for shared tools and harvesting, gathering, and search windows. Update Core before Craftworks.
 
 ## Overview
 
@@ -60,4 +60,4 @@ These manuals describe Morelord Craftworks 0.5.4 for Foundry Virtual Tabletop v1
 
 Page sections use Morelord Core bordered, shaded surfaces with shared padding, section headings, and spacing, matching Downtime. Older screenshots illustrate the workflows but may show the previous panel styling or omit the new add/remove controls. Refer to the manual text for current controls.
 
-Version 0.4.16 adds a Harvest walkthrough showing one creature at a time beside a personal claim ledger. Non-Drakkenheim creatures use individual checks, while Drakkenheim and GM-skipped checks open directly to claims. Next advances; Skip Remaining and Done notify the GM of character completion. Requires Morelord Core 0.11.0 or later.
+Version 0.4.16 adds a Harvest walkthrough showing one creature at a time beside a personal claim ledger. Non-Drakkenheim creatures use individual checks, while Drakkenheim and GM-skipped checks open directly to claims. Next advances; Skip Remaining and Done notify the GM of character completion. Requires Morelord Core 0.13.0 or later.

@@ -5,7 +5,7 @@ import { DeleriumSearchResultsApp } from "./delerium-search-results-app.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class DeleriumSearchApp extends ScrollPreservingApplicationMixin(HandlebarsApplicationMixin(ApplicationV2)) {
-  constructor(craftworks, options = {}) { super(options); this.craftworks = craftworks; this.session = null; this.selectedZone = null; this.selectedCharacterUuids = null; }
+  constructor(craftworks, options = {}) { super(options); this.craftworks = craftworks; this.session = null; this.selectedZone = null; this.nearCraterEdge = false; this.selectedCharacterUuids = null; }
   static DEFAULT_OPTIONS = { id: "morelord-craftworks-delerium-search", classes: ["ml-window", "ml-craftworks-module", "ml-craftworks-window"], position: { width: 800, height: "auto" }, window: { title: `${MODULE_TITLE} — Delerium Search`, resizable: true } };
   static PARTS = { content: { template: "modules/morelord-craftworks/templates/delerium-search-gm.hbs" } };
   setSession(session) { this.session = session; return this.render(); }
@@ -15,6 +15,7 @@ export class DeleriumSearchApp extends ScrollPreservingApplicationMixin(Handleba
     if (this.selectedZone === null) {
       let defaults = {};
       try { defaults = JSON.parse(game.settings.get(MODULE_ID, "deleriumSearchDefaults") || "{}"); } catch { /* Use normal defaults if an old setting is invalid. */ }
+      this.nearCraterEdge = defaults.nearCraterEdge === true;
       this.selectedZone = ["outer", "inner"].includes(defaults?.zoneId) ? defaults.zoneId : "outer";
       if (Array.isArray(defaults?.characterUuids)) this.selectedCharacterUuids = new Set(defaults.characterUuids.filter(uuid => characters.some(actor => actor.uuid === uuid)));
     }
@@ -24,6 +25,7 @@ export class DeleriumSearchApp extends ScrollPreservingApplicationMixin(Handleba
       session: this.session,
       encounterTriggered: Boolean(this.session?.failures >= 2),
       sceneName: canvas.scene?.name ?? "",
+      nearCraterEdge: this.nearCraterEdge,
       zones: this.craftworks.deleriumSearch.getZones().map(zone => ({ ...zone, selected: zone.id === this.selectedZone })),
       characters: characters.map(actor => { const user = this.#activeUserForActor(actor); return { uuid: actor.uuid, name: actor.name, img: actor.img, checked: this.selectedCharacterUuids.has(actor.uuid), connected: Boolean(user), userName: user?.name ?? null }; }),
       progress: this.session ? characters.filter(actor => this.session.selectedCharacterUuids?.includes(actor.uuid)).map(actor => {
@@ -54,12 +56,13 @@ export class DeleriumSearchApp extends ScrollPreservingApplicationMixin(Handleba
         await roll.toMessage({ flavor: "Delerium Search — What the Party Finds" });
       } catch (error) { ui.notifications.error(error.message); }
     }));
+    this.element.querySelector("[name='nearCraterEdge']")?.addEventListener("change", event => { this.nearCraterEdge = event.currentTarget.checked; });
     this.element.querySelector("[name='zone']")?.addEventListener("change", event => { this.selectedZone = event.currentTarget.value; });
     this.element.querySelectorAll("[name='characterUuid']").forEach(input => input.addEventListener("change", event => event.currentTarget.checked ? this.selectedCharacterUuids.add(event.currentTarget.value) : this.selectedCharacterUuids.delete(event.currentTarget.value)));
     this.element.querySelector("[data-action='save-defaults']")?.addEventListener("click", async () => {
       try {
         if (!game.user.isGM) throw new Error("Only a GM can save search defaults.");
-        await game.settings.set(MODULE_ID, "deleriumSearchDefaults", JSON.stringify({ zoneId: this.selectedZone, characterUuids: [...this.selectedCharacterUuids] }));
+        await game.settings.set(MODULE_ID, "deleriumSearchDefaults", JSON.stringify({ zoneId: this.selectedZone, nearCraterEdge: this.nearCraterEdge, characterUuids: [...this.selectedCharacterUuids] }));
         ui.notifications.info("Delerium Search defaults saved.");
       } catch (error) { ui.notifications.error(error.message); }
     });
@@ -72,7 +75,7 @@ export class DeleriumSearchApp extends ScrollPreservingApplicationMixin(Handleba
     try {
       const characters = listCharacterActors().filter(actor => actor.type === "character" && this.selectedCharacterUuids.has(actor.uuid));
       if (!characters.length) throw new Error("No player character Actors were found.");
-      await this.craftworks.requestDeleriumSearch(this.selectedZone,characters.map(actor => actor.uuid));
+      await this.craftworks.requestDeleriumSearch(this.selectedZone,characters.map(actor => actor.uuid), {nearCraterEdge: this.nearCraterEdge});
       await this.close();
     } catch (error) { ui.notifications.error(error.message); }
   }

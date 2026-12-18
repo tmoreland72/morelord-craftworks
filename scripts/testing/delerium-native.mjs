@@ -8,10 +8,20 @@ export const deleriumNativeCheck = {
     let actor, session, recordId;
     const until = async predicate => { const end = Date.now() + 20000; while (!predicate()) { if (Date.now() > end) throw new Error("Delerium native-roll regression timed out."); await new Promise(resolve => setTimeout(resolve, 50)); } };
     try {
+      const {DeleriumSearchApp} = await import('../ui/delerium-search-app.mjs');
+      const preflight = new DeleriumSearchApp(api);
+      try {
+        await preflight.render({force:true});
+        const toggle = preflight.element.querySelector('[name="nearCraterEdge"]');
+        assert(toggle, "Craftworks must expose the Crater’s Edge option.");
+        const initial=toggle.checked;toggle.click();
+        assert(preflight.nearCraterEdge === !initial, "The Crater’s Edge control must update search setup.");
+      } finally {await preflight.close();}
       actor = await Actor.create({ name: "Delerium native roll regression", type: "character", system: { abilities: { int: { value: 16 } } } });
-      session = await api.requestDeleriumSearch("outer", [actor.uuid]);
+      session = await api.requestDeleriumSearch("outer", [actor.uuid], {nearCraterEdge:true});
       recordId = game.messages.find(message => message.getFlag("morelord-craftworks", "chatSearch")?.id === session.id)?.id;
       const app = foundry.applications.instances.get(`morelord-craftworks-delerium-search-player-${actor.id}`);
+      assert(session.zone.dc === 15 && session.successes === 1 && session.automaticSuccesses === 1, "Outer City must use DC 15 with one automatic party success near the Crater’s Edge.");
       assert(app?.rendered, "Search must open a character-specific Gather-style window.");
       assert(!game.messages.some(message => message.getFlag("morelord-core", "rollRequest")?.key === session.id), "New searches must not create a chat roll card.");
       const row = () => app.element;
